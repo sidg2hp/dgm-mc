@@ -32,10 +32,15 @@
       "main.tex"
     ]
   ],
-  "source_sha256": "786f285df3ef97a789b8767abf9cd3ab921d48ae5e78b1f7be74248d2bcb4877",
-  "bibliography_sha256": "6cee5507f0a8b37d8e8e9fa680bb351c30a201ed987a8e098dd8176314b2137f",
-  "pdf_sha256": "cb457ea65d6b202a240582efaa9352406e8203bb5efc74c4263108d9731e1477",
+  "source_sha256": "cbb6aa7da743f5fbc64399a4aa3f152c9b3ab5b3d69608ad159ee81b6c51ebc4",
+  "support_sha256": {
+    "neurips_2026.sty": "c3fc2894e83d2517ca18b66741d6c595986d97957dc08ec08bb2125a7ec4555a",
+    "checklist.tex": "c4608f4d01399930de02de05f4ef071e2af1bf023a0dea7c5d49621f9c3305ce"
+  },
+  "bibliography_sha256": "57c17d72921649a225445ac8af25203312235af49bd127e3335c42db21f17e9d",
+  "pdf_sha256": "9f9b22da7231f5c0c9239ab75be4ddc315536f71301df77c600b59e6208cbd69",
   "generated_sha256": {
+    "architecture.pdf": "7da61ed4c241cc147e9512afe03a68f5a42e8622f23c8105281d5502f623613a",
     "calibration_table.tex": "401e40630ba6d6d40f82dc0fe7eb79c262da39efef372c945946e878aca7b7ee",
     "cost_accuracy.pdf": "d1ea21b2d10d4358bc707271b0175d61bbb9c45ce818e1656736a52b3ff8e494",
     "coverage.pdf": "14124178040e08b45837adb24e4af31a2440ae7878902b44dce215599c977c57",
@@ -43,6 +48,15 @@
     "direct_table.tex": "a334751454c04e71d9ccc45be2fd28fa74ab3060aa558d5e4ab3639cc3e40606",
     "greeks.pdf": "d19d65386e62b74167bc3c5caab978166e672b95476c5c952c1c110fa5a83855",
     "greeks_table.tex": "8885e19dd8c9911f9a9650e4271a272fb675f8280e310909552e3b1df8845f76",
+    "high_dim.pdf": "ece1c7a66a49154962b250bdf874987dde959dc4ce2dc0a95ee81b21bfa4e608",
+    "high_dim.tex": "877e5a7d857f2e5dcb811deb22fcd1014547a4442547e5c748f772e72734e6e7",
+    "high_dim_direct.tex": "626ea433ef1b48c17d7d18fd72484ceea4030354cdaa73db681649ab36b901e7",
+    "high_dim_lineage.json": "756f416e317d93724a2f1c258dc42b76abc977da71658dec09b1aa7d0696cc60",
+    "high_dim_summary.csv": "150febe71e26633d13b47d7d4abda7b1f3ebbc3fdc9edb3d3d75fb02a39b6bf7",
+    "latency.tex": "3fd3678a002da769a9d9b0790fc66dd438621c450debd2f78f7d133eb9dd93b2",
+    "latency_half.tex": "19560c60f9773c4bb41f3d89832ef20f11751e6d81d2ded9eba6ce7ce76363e4",
+    "latency_half_interval.tex": "3d44840aceb00f66aed23267a86488f5ca3668d6cb4e9a97ff0fcf809c3922ec",
+    "latency_interval.tex": "1ba05cc2a6e2b12c0e20b533a88e4bf67e9961137c15ef8b6d36887463a3c364",
     "learned_coverage_table.tex": "f3a8e643106c19c682a11f48398a84291e7792ba4e6345d49b0bd1e2fa34d6f7",
     "legacy_high_dim_table.tex": "62ee1c15f90e73c0769acde2f2bf06078b8ddbcbaf48bc5317f93f60c0761f9d",
     "lineage.json": "bcd77f6224a86dd8535283ea0155da62725d4dbd2fcc85a21969f703e3749ef4",

@@ -40,6 +40,23 @@ def main():
     verify_hashes(paper, {"main.tex": receipt["source_sha256"], "references.bib": receipt["bibliography_sha256"],
                           "main.pdf": receipt["pdf_sha256"]})
     verify_hashes(paper / "generated", receipt["generated_sha256"])
+    verify_hashes(paper, receipt["support_sha256"])
+    extensions = json.loads((paper / "generated/high_dim_lineage.json").read_text())
+    for name in ("high_dim_screen", "d100_budget"):
+        folder = ROOT / "results" / name
+        verify_hashes(folder, {"completion.json": extensions[name]})
+        data_ext = load_verified(folder)
+        for metadata in (folder / "models").glob("*.json"):
+            load_model(metadata)
+        if len(data_ext["records"]) != data_ext["completion"]["records"]:
+            raise ValueError("High-dimensional estimate count mismatch")
+    for name in ("latency", "latency_half"):
+        folder = ROOT / "results" / name
+        verify_hashes(folder, {"comparison.json": extensions[name]})
+        comparison = json.loads((folder / "comparison.json").read_text())
+        if (comparison["source_completion"] != extensions["d100_budget"] or
+                len(comparison["records"]) != 144):
+            raise ValueError("Latency study provenance mismatch")
     print(f"Verified {len(data['records'])} main estimates, all checkpoints, diagnostics, reports and paper hashes.")
 
 

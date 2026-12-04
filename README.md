@@ -1,4 +1,4 @@
-# DGM–MC: cost-aware hybrid neural–Monte Carlo option pricing
+# DGMâ€“MC: cost-aware hybrid neuralâ€“Monte Carlo option pricing
 
 This is an isolated, self-contained reconstruction of the sibling
 `dgm_option_pricing/` and `neurips_submission/` research projects. Neither
@@ -26,37 +26,23 @@ The repository does not claim that DGM-MC is already better than FBSDE or plain
 MC at equal total cost; the matched-cost experiment needed for that claim is
 specified explicitly.
 
-## Delivered research package
+## Manuscript and measurements
 
-| Artifact | Location |
+[Read the preprint](paper/main.pdf) or [edit the LaTeX source](paper/main.tex). The six-page main text uses the official NeurIPS 2026 preprint style. References, historical results, supporting diagnostics and the author checklist are included in the PDF.
+
+At 100 assets, training the same DGM for 400 rather than 40 steps lowered fitted neural RMS sampling error by 40% at the central state. At a fixed 1,024-path evaluation budget, combining the longer-trained gradient with the geometric control lowered RMS SE from 0.000192 to 0.000162. In the timing sensitivity experiment the geometric-only estimator at 16,384 paths achieved smaller RMSE (0.000056 vs 0.000171) and lower median elapsed time (69.2 vs 105.3 ms). Each measurement conditions on the declared software, hardware and market.
+
+| Evidence | Location |
 |---|---|
-| Compiled 9-page manuscript | `paper/main.pdf` |
-| LaTeX and bibliography | `paper/main.tex`, `paper/references.bib` |
-| Main results and readable comparison | `results/cpu_verified/reports/RESULTS.md` |
-| All scenario/method summaries | `results/cpu_verified/reports/summary.csv` |
-| Learned-control coverage and Greeks | `results/diagnostics/` |
-| Original-work audit | `docs/AUDIT.md`, `audit/legacy_checks.json` |
-| Protocol and publication gaps | `docs/PROTOCOL.md`, `docs/SUBMISSION_READINESS.md` |
-| DGM-MC claim set and deployment design | `docs/DGM_MC_POSITIONING.md` |
-| Remote prototype audit | `docs/OPTION_PRICING_DGM_AUDIT.md` |
-| Legacy d=7--100 reported values | `docs/LEGACY_RESULTS.md`, `audit/legacy_high_dim_reported.json` |
+| Original corrected study, 18 models at d=1,5,10 and classical baselines through 100 | [Measurements](results/cpu_verified) |
+| Nine new DGM models at d=25,50,100 across three seeds | [Screening run](results/high_dim_screen) |
+| Three longer fits at d=100 with paired randomness | [Training ablation](results/d100_budget) |
+| Interleaved timing comparison and lower-budget sensitivity | [Calibrated run](results/latency), [sensitivity](results/latency_half) |
+| All high-dimensional scenarios, methods and source lineage | [CSV](paper/generated/high_dim_summary.csv), [hashes](paper/generated/high_dim_lineage.json) |
+| Price and Greek diagnostics and coverage | [Measurements](results/diagnostics) |
+| Historical prototype claims, archived ablations and source audit | [Recovery notes](docs/RECOVERY.md), [original audit](docs/AUDIT.md) |
 
-**Actually executed:** 18 fresh models (DGM/MLP, d=1/5/10, three seeds), 1,872
-pricing estimates, 840 oracle-calibration estimates, 960 learned-control coverage
-estimates and 1,818 price/Greek grid records. Classical baselines extend to d=100;
-that is **not** a neural d=100 result. The main run took about 753 seconds on this
-CPU environment. Only 300 training steps were used: this is a screening study,
-not evidence of converged or production-ready models.
-
-**Scientific finding:** central-scenario DGM neural controls reduce estimated SE
-by roughly 4.5–5.4x versus plain MC, not the inherited >1000x claim. The cheap
-geometric control is substantially faster than the neural variants. Near-expiry
-Greek errors and some negative surrogate outputs remain. All are disclosed.
-
-The cost-aware selector is implemented in `dgm_mc/selection.py` and tested, but
-has not been used to create a new headline experiment. It is the proposed
-method-level extension: a neural control must earn its training and pilot cost,
-or the system falls back to a classical control.
+The extension used a single CPU thread and completed training benchmarks in roughly seven minutes of aggregate elapsed time. Timings for those benchmarks partly overlap. The cost-aware selector is a prototype; the paper evaluates explicit estimator choices.
 
 ## Reproduce
 
@@ -81,6 +67,7 @@ Regenerate the delivered paper from committed measurements (no training needed):
 ```bash
 python -m dgm_mc.report --input results/cpu_verified --paper-dir paper/generated
 python -m dgm_mc.diagnostic_report --input results/diagnostics --output paper/generated
+python -m dgm_mc.high_dim_report
 python -m dgm_mc.build_paper
 python -m dgm_mc.verify
 ```
@@ -88,6 +75,15 @@ python -m dgm_mc.verify
 The PDF build needs `pdflatex` and `bibtex`. It uses standard packages, disables
 shell escape and MiKTeX automatic package installation, and does not change
 global settings. Final author/affiliation and conference-format review remain.
+
+To rerun the high-dimensional experiments, set OPENBLAS_NUM_THREADS, OMP_NUM_THREADS and MKL_NUM_THREADS to 1 before starting Python. Use unused output directories. The following commands generate fresh measurements, while the manuscript report command above reads the committed measurements. New timings and the calibrated geometric path count can differ by machine.
+
+```bash
+python -m dgm_mc.benchmark --config configs/high_dim_screen.json --output results/repeat_screen
+python -m dgm_mc.benchmark --config configs/d100_budget.json --output results/repeat_budget
+python -m dgm_mc.budget_comparison --run results/repeat_budget --output results/repeat_latency
+python -m dgm_mc.budget_comparison --run results/repeat_budget --output results/repeat_half --sensitivity results/repeat_latency/comparison.json
+```
 
 Reproduce the independent 1D extension:
 

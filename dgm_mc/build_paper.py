@@ -37,6 +37,8 @@ def main():
     write_json(paper / "build_receipt.json", dict(status="passed", engine=version.splitlines()[0],
                                                 commands=[[Path(c[0]).name, *c[1:]] for c in commands],
                                                 source_sha256=sha256(paper / "main.tex"),
+                                                support_sha256={name: sha256(paper / name) for name in
+                                                               ("neurips_2026.sty", "checklist.tex")},
                                                 bibliography_sha256=sha256(paper / "references.bib"),
                                                 pdf_sha256=sha256(paper / "main.pdf"),
                                                 generated_sha256={p.name: sha256(p) for p in sorted((paper / "generated").iterdir()) if p.is_file()}))

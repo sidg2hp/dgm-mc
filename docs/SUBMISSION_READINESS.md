@@ -1,4 +1,6 @@
-# Submission readiness and remaining work
+# October 2026 review of the original reconstruction
+
+The December preprint adds three-seed neural runs through 100 assets, a paired training-budget experiment, and a held-out CPU latency comparison. It uses the NeurIPS 2026 preprint style. The assessment below records the earlier review; see the repository README for the current evidence.
 
 ## Decision
 
@@ -26,8 +28,8 @@ are assumed.
 ## Gates not yet met
 
 1. **Novelty:** the defensible candidate is the complete DGM-MC deployment
-   protocol—batched surrogate + predictable control + pilot cost selector +
-   classical fallback—not the generic existence of neural martingale controls.
+   protocolâ€”batched surrogate + predictable control + pilot cost selector +
+   classical fallbackâ€”not the generic existence of neural martingale controls.
    Compare directly with Vidales et al. and Hinds/Tretyakov using their published
    algorithms and matched tasks.
 2. **Training convergence:** the 300-step runs are deliberately short screening

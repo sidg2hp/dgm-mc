@@ -36,6 +36,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--sensitivity", type=Path, help="Repeat at half the geometric count selected in this earlier timing file")
     args = parser.parse_args()
     run = load_verified(args.run)
     torch.set_num_threads(1)
@@ -46,6 +47,11 @@ def main():
     args.output.mkdir(parents=True, exist_ok=False)
     # Calibrate with independent random streams. Freeze N before scoring any errors.
     grid = [1024, 2048, 4096, 8192, 16384, 32768, 65536]
+    if args.sensitivity:
+        earlier = json.loads(args.sensitivity.read_text())
+        if earlier["source_completion"] != sha256(args.run/"completion.json"):
+            raise ValueError("Sensitivity comparison must use the same checkpoints")
+        grid = [earlier["selected_paths"] // 2]
     timings = {}
     for n in grid:
         timings[n] = [estimate(market, None, n, seed_for("cal", n, k))["seconds"] for k in range(5)]
