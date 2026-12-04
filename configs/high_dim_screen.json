@@ -1,0 +1,10 @@
+{
+  "dimensions": [25, 50, 100], "training_seeds": [11, 29, 47], "architectures": ["dgm"],
+  "training": {"steps": 40, "width": 16, "depth": 1, "batch": 32,
+    "learning_rate": 0.001, "terminal_weight": 10.0, "collocation_std": 0.3},
+  "moneyness": [0.85, 1, 1.15], "repeats": 8, "paths": 1024, "pilot_paths": 1024,
+  "time_steps": 8, "scrambles": 8, "reference_points": 32768,
+  "reference_scrambles": 16, "calibration_repeats": 1,
+  "calibration_dimensions": [], "calibration_grids": [],
+  "classical_dimensions": [25, 50, 100], "threads": 1
+}
