@@ -1,0 +1,272 @@
+[
+  {
+    "model": "dgm_d25_seed11",
+    "architecture": "dgm",
+    "training_seed": 11,
+    "d": 25,
+    "scenario": "d25_m0.85",
+    "price": 0.37938530555423816,
+    "reference_price": 0.009285068810661046,
+    "reference_se": 5.952637376190648e-07
+  },
+  {
+    "model": "dgm_d25_seed11",
+    "architecture": "dgm",
+    "training_seed": 11,
+    "d": 25,
+    "scenario": "d25_m1",
+    "price": 0.15367159805767033,
+    "reference_price": 0.07495173252546972,
+    "reference_se": 4.967743764379787e-07
+  },
+  {
+    "model": "dgm_d25_seed11",
+    "architecture": "dgm",
+    "training_seed": 11,
+    "d": 25,
+    "scenario": "d25_m1.15",
+    "price": -0.1355824883134248,
+    "reference_price": 0.2040757010400801,
+    "reference_se": 8.057807739154696e-07
+  },
+  {
+    "model": "dgm_d25_seed29",
+    "architecture": "dgm",
+    "training_seed": 29,
+    "d": 25,
+    "scenario": "d25_m0.85",
+    "price": 0.027905716940427136,
+    "reference_price": 0.009285068810661046,
+    "reference_se": 5.952637376190648e-07
+  },
+  {
+    "model": "dgm_d25_seed29",
+    "architecture": "dgm",
+    "training_seed": 29,
+    "d": 25,
+    "scenario": "d25_m1",
+    "price": 0.04520608685717465,
+    "reference_price": 0.07495173252546972,
+    "reference_se": 4.967743764379787e-07
+  },
+  {
+    "model": "dgm_d25_seed29",
+    "architecture": "dgm",
+    "training_seed": 29,
+    "d": 25,
+    "scenario": "d25_m1.15",
+    "price": -0.0058397064990337675,
+    "reference_price": 0.2040757010400801,
+    "reference_se": 8.057807739154696e-07
+  },
+  {
+    "model": "dgm_d25_seed47",
+    "architecture": "dgm",
+    "training_seed": 47,
+    "d": 25,
+    "scenario": "d25_m0.85",
+    "price": -0.27823527969601247,
+    "reference_price": 0.009285068810661046,
+    "reference_se": 5.952637376190648e-07
+  },
+  {
+    "model": "dgm_d25_seed47",
+    "architecture": "dgm",
+    "training_seed": 47,
+    "d": 25,
+    "scenario": "d25_m1",
+    "price": -0.1310573501231724,
+    "reference_price": 0.07495173252546972,
+    "reference_se": 4.967743764379787e-07
+  },
+  {
+    "model": "dgm_d25_seed47",
+    "architecture": "dgm",
+    "training_seed": 47,
+    "d": 25,
+    "scenario": "d25_m1.15",
+    "price": -0.06410726738136216,
+    "reference_price": 0.2040757010400801,
+    "reference_se": 8.057807739154696e-07
+  },
+  {
+    "model": "dgm_d50_seed11",
+    "architecture": "dgm",
+    "training_seed": 11,
+    "d": 50,
+    "scenario": "d50_m0.85",
+    "price": -0.255214105363335,
+    "reference_price": 0.00870599060901411,
+    "reference_se": 4.6089213221536067e-07
+  },
+  {
+    "model": "dgm_d50_seed11",
+    "architecture": "dgm",
+    "training_seed": 11,
+    "d": 50,
+    "scenario": "d50_m1",
+    "price": 0.02128397209414095,
+    "reference_price": 0.07400010896221756,
+    "reference_se": 5.364239416005764e-07
+  },
+  {
+    "model": "dgm_d50_seed11",
+    "architecture": "dgm",
+    "training_seed": 11,
+    "d": 50,
+    "scenario": "d50_m1.15",
+    "price": 0.142152549094305,
+    "reference_price": 0.2037132902257865,
+    "reference_se": 6.063347178829698e-07
+  },
+  {
+    "model": "dgm_d50_seed29",
+    "architecture": "dgm",
+    "training_seed": 29,
+    "d": 50,
+    "scenario": "d50_m0.85",
+    "price": 0.13834804455905542,
+    "reference_price": 0.00870599060901411,
+    "reference_se": 4.6089213221536067e-07
+  },
+  {
+    "model": "dgm_d50_seed29",
+    "architecture": "dgm",
+    "training_seed": 29,
+    "d": 50,
+    "scenario": "d50_m1",
+    "price": 0.2580944458955203,
+    "reference_price": 0.07400010896221756,
+    "reference_se": 5.364239416005764e-07
+  },
+  {
+    "model": "dgm_d50_seed29",
+    "architecture": "dgm",
+    "training_seed": 29,
+    "d": 50,
+    "scenario": "d50_m1.15",
+    "price": 0.4785072767283565,
+    "reference_price": 0.2037132902257865,
+    "reference_se": 6.063347178829698e-07
+  },
+  {
+    "model": "dgm_d50_seed47",
+    "architecture": "dgm",
+    "training_seed": 47,
+    "d": 50,
+    "scenario": "d50_m0.85",
+    "price": 0.22737429710998858,
+    "reference_price": 0.00870599060901411,
+    "reference_se": 4.6089213221536067e-07
+  },
+  {
+    "model": "dgm_d50_seed47",
+    "architecture": "dgm",
+    "training_seed": 47,
+    "d": 50,
+    "scenario": "d50_m1",
+    "price": -0.015884853642602503,
+    "reference_price": 0.07400010896221756,
+    "reference_se": 5.364239416005764e-07
+  },
+  {
+    "model": "dgm_d50_seed47",
+    "architecture": "dgm",
+    "training_seed": 47,
+    "d": 50,
+    "scenario": "d50_m1.15",
+    "price": -0.11444477228180955,
+    "reference_price": 0.2037132902257865,
+    "reference_se": 6.063347178829698e-07
+  },
+  {
+    "model": "dgm_d100_seed11",
+    "architecture": "dgm",
+    "training_seed": 11,
+    "d": 100,
+    "scenario": "d100_m0.85",
+    "price": -0.08302728827383853,
+    "reference_price": 0.008416160978369443,
+    "reference_se": 5.589266442647737e-07
+  },
+  {
+    "model": "dgm_d100_seed11",
+    "architecture": "dgm",
+    "training_seed": 11,
+    "d": 100,
+    "scenario": "d100_m1",
+    "price": -0.023161709917292706,
+    "reference_price": 0.0735219796016606,
+    "reference_se": 5.102072489814635e-07
+  },
+  {
+    "model": "dgm_d100_seed11",
+    "architecture": "dgm",
+    "training_seed": 11,
+    "d": 100,
+    "scenario": "d100_m1.15",
+    "price": -0.08441337800609659,
+    "reference_price": 0.20353893826589972,
+    "reference_se": 6.092996072526354e-07
+  },
+  {
+    "model": "dgm_d100_seed29",
+    "architecture": "dgm",
+    "training_seed": 29,
+    "d": 100,
+    "scenario": "d100_m0.85",
+    "price": -0.11855850829225509,
+    "reference_price": 0.008416160978369443,
+    "reference_se": 5.589266442647737e-07
+  },
+  {
+    "model": "dgm_d100_seed29",
+    "architecture": "dgm",
+    "training_seed": 29,
+    "d": 100,
+    "scenario": "d100_m1",
+    "price": 0.041152042893662644,
+    "reference_price": 0.0735219796016606,
+    "reference_se": 5.102072489814635e-07
+  },
+  {
+    "model": "dgm_d100_seed29",
+    "architecture": "dgm",
+    "training_seed": 29,
+    "d": 100,
+    "scenario": "d100_m1.15",
+    "price": 0.18720840840930628,
+    "reference_price": 0.20353893826589972,
+    "reference_se": 6.092996072526354e-07
+  },
+  {
+    "model": "dgm_d100_seed47",
+    "architecture": "dgm",
+    "training_seed": 47,
+    "d": 100,
+    "scenario": "d100_m0.85",
+    "price": -0.21782320072780875,
+    "reference_price": 0.008416160978369443,
+    "reference_se": 5.589266442647737e-07
+  },
+  {
+    "model": "dgm_d100_seed47",
+    "architecture": "dgm",
+    "training_seed": 47,
+    "d": 100,
+    "scenario": "d100_m1",
+    "price": -0.2269333267137797,
+    "reference_price": 0.0735219796016606,
+    "reference_se": 5.102072489814635e-07
+  },
+  {
+    "model": "dgm_d100_seed47",
+    "architecture": "dgm",
+    "training_seed": 47,
+    "d": 100,
+    "scenario": "d100_m1.15",
+    "price": -0.16842124827205773,
+    "reference_price": 0.20353893826589972,
+    "reference_se": 6.092996072526354e-07
+  }
+]

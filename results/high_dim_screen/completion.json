@@ -1,0 +1,31 @@
+{
+  "status": "complete",
+  "seconds": 92.40000580018386,
+  "models": 9,
+  "records": 936,
+  "artifact_sha256": {
+    "calibration.json": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f",
+    "direct_prices.json": "916cdba0473b72ebcbecf0087768716436b6f32900277c062fd8e34b822a3f66",
+    "manifest.json": "dd37758ebbc24d19f69d4e90dda8fa34e51f7e02bb5fff9f0587dc58dce13538",
+    "models/dgm_d100_seed11.json": "e8194711358117f88d1cee2fb1eb3b9a1ebd22e47974c8ff9b24adfecd750abd",
+    "models/dgm_d100_seed11.pt": "6eafd3db15c87cb168700c36d48f778d9d984afa8b43deb2df72c87493d6822e",
+    "models/dgm_d100_seed29.json": "cbc918a3a705273d110cebb0bfbd73d6a4c19ecba6b321104e4d295d011dc1f1",
+    "models/dgm_d100_seed29.pt": "8824c1d3e8e962874aa05fc2d2a1aa9dbafda0d9b4109d0d63241fccf0fd94e3",
+    "models/dgm_d100_seed47.json": "a4e043426e5683583b13fe2aefad3722ab14587cbb8f02c8416af886042b5b0a",
+    "models/dgm_d100_seed47.pt": "c934917805ec0b173b9fd087e2bf9f3dae4045be99270c6afeeeeaa48ecc9b4d",
+    "models/dgm_d25_seed11.json": "d3f72b44f11e5d42ad4f24ac0df5206009f068ba30312d79afdf71345791eb6a",
+    "models/dgm_d25_seed11.pt": "1e8d617f49ea0779b368fb54a928d8033d8bd4cb18dcf20f0e690ea74685f9ad",
+    "models/dgm_d25_seed29.json": "8e8be36b0b14ce2eb09525846551e21ef7688c254d15184153d7bbd0e5346eb4",
+    "models/dgm_d25_seed29.pt": "9f37e1ef1398f8b41a8882963bd4a8e1af8e6ff1d8e18528860614a890918533",
+    "models/dgm_d25_seed47.json": "ea45578a3018a9d5bf8b4ceeab7fd8f18b1fffc013f23ed8d25a1088a17b4fa5",
+    "models/dgm_d25_seed47.pt": "a37c4ae4981ba7969d9427a2c0f579d443e8963cd2b9054ecd5e25c1b69f3ef7",
+    "models/dgm_d50_seed11.json": "783b8345e015b6945d9f287cb9b9586ead54bc2cb2c5acdefe5bf0aa896741bf",
+    "models/dgm_d50_seed11.pt": "e8a0830a3665280069e1a3c86032f6e97c13bbb54b160dbe5c969b619a79419e",
+    "models/dgm_d50_seed29.json": "8e69efa0bfd7440765f472cbce247f8082c918629907ec89df459dbc24c7cf5d",
+    "models/dgm_d50_seed29.pt": "a6e34794919682eb83f50692c0659e5418f48ea27eb991af78206ef2b9fb877b",
+    "models/dgm_d50_seed47.json": "3c9e77f963fde23a65b343506c209fabb40c7701d9ade02ceaf9a2c84e4c02b1",
+    "models/dgm_d50_seed47.pt": "65aadea0b803ff8d774279b0b04caf3fc273f032b9152c7c74ff8215bbf2f5bc",
+    "records.json": "8d08f1921c0afc03fc724af41bf58b99ff4870e6ea60c1ee6375aba157922bdd",
+    "references.json": "4efaf48365bced6b162135424271a1235b888915e2215673376f0f7ad1a67dfd"
+  }
+}
