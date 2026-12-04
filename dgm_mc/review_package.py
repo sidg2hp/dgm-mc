@@ -16,9 +16,10 @@ from .provenance import ROOT
 
 
 def review_text(source):
-    source=source.replace(r"\usepackage[preprint,nonatbib]{neurips_2026}",r"\usepackage[letterpaper,margin=1in]{geometry}")
-    source=re.sub(r"\\author\{[^\n]*\}",lambda _:r"\author{Anonymous manuscript}\date{}",source)
-    source=source.replace(r"\begin{document}",r"\hypersetup{pdfauthor={},pdftitle={When One Asset Carries the Basket}}"+ "\n"+r"\begin{document}")
+    title = re.search(r"\\title\{([^}]+)\}", source).group(1)
+    source = re.sub(r"\\author\{[^\n]*", lambda _: r"\author{Anonymous manuscript}\date{}", source)
+    metadata = r"\hypersetup{pdfauthor={},pdftitle={" + title + "}}"
+    source = source.replace(r"\begin{document}", metadata + "\n" + r"\begin{document}")
     start=source.index("All inputs, experiment manifests")
     end=source.index("All runs used float64",start)
     source=source[:start]+r"""The anonymous supplement provides code and numerical records for all conditional-control studies. The historical DGM comparator used predictable spatial gradients over eight time steps. At 100 assets its central combined RMS SE was $1.62\times10^{-4}$ at 1,024 evaluation paths and 400 training updates. The split estimator is fitted independently and uses fresh paths.

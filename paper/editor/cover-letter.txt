@@ -1,0 +1,10 @@
+Dear Editors,
+
+Please consider “Conditional Monte Carlo for Concentrated Lognormal Baskets” as a research article. Basket dimension alone says little about the difficulty of numerical integration. The manuscript studies positive weighted lognormal sums in which a single constituent can account for much of the variation after a common market shock has been integrated out.
+
+We separate the leading exposure from the rest of the basket. Conditional expectations of piecewise-linear payoffs give a computable bound on the leading contribution to the estimator's variance. A second result identifies how diversification of the remaining exposures affects the best polynomial control. Experiments vary concentration and volatility separately and compare the method with deterministic quadrature under a measured time budget.
+
+A related manuscript, “Deep Galerkin Controls for Basket Option Pricing,” studies neural gradients as Monte Carlo controls. This paper cites a diffuse 100-asset comparison from that project as motivation. The conditional estimator, proofs, and portfolio experiments are distinct. Public versions of the research are available, and code and numerical records accompany the reviewer manuscript.
+
+Sincerely,
+The corresponding author

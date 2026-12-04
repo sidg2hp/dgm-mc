@@ -1,10 +1,10 @@
-# When One Asset Carries the Basket
+# Conditional Monte Carlo for Concentrated Lognormal Baskets
 
 [Read the paper](paper/main.pdf) Â· [Edit the manuscript](paper/main.tex) Â· [Download the results by experiment, case, and method](paper/generated/conditional_summary.csv)
 
 This branch develops a conditional control variate for weighted European basket calls. A fixed, positive ReLU network approximates the payoff after integration of a common market shock. Its hinges have exact conditional prices given the sum of the smaller exposures. Five independently fitted moment coefficients handle that remaining sum. The paper proves an all-input variance bound for the leading-asset contribution and a separate oracle bound for a diversified remainder.
 
-The original DGMâ€“MC investigation remains available as a [separate paper and computational artifact](https://github.com/sidg2hp/dgm-mc/tree/03638f8). [Recovery notes](docs/RECOVERY.md) document the original projects and historical claims.
+The original DGMâ€“MC investigation remains available as a [separate paper and computational artifact](https://github.com/sidg2hp/dgm-mc/tree/codex/dgm-final). [Recovery notes](docs/RECOVERY.md) document the original projects and historical claims.
 
 ## Experiments
 
@@ -51,4 +51,4 @@ python -m dgm_mc.verify
 python -m pytest -q
 ```
 
-The report verifies the experiment receipts before reading any rows. The PDF requires pdflatex and bibtex. The full manifest, seeds, per-repetition estimates, sampled reference uncertainty and timed workloads accompany each run. The public manuscript uses the official NeurIPS 2026 preprint style. The project owner confirmed sole ownership. To build a blinded reviewer PDF, editable TeX, and an anonymous supplement, run python -m dgm_mc.review_package --output ../submission with PyMuPDF installed.
+The report verifies the experiment receipts before reading any rows. The PDF requires pdflatex and bibtex. The full manifest, seeds, per-repetition estimates, sampled reference uncertainty and timed workloads accompany each run. The public manuscript and anonymous review copy use a journal-neutral layout. The project owner confirmed sole ownership. To build a blinded reviewer PDF, editable TeX, and an anonymous supplement, run python -m dgm_mc.review_package --output ../submission with PyMuPDF installed.
