@@ -1,0 +1,6 @@
+{
+  "dimensions": [5, 25, 100], "centers": [0.85, 1, 1.15],
+  "markets": ["base", "concentrated"], "pilot_seeds": [11, 29, 47],
+  "pilot_paths": 2048, "paths": 512, "repeats": 12, "knots": 13,
+  "reference_scrambles": 12, "reference_power": 13
+}
