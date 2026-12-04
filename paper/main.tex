@@ -5,156 +5,146 @@
 \usepackage[hidelinks]{hyperref}
 \newcommand{\E}{\mathbb E}
 \newcommand{\Var}{\operatorname{Var}}
-\newcommand{\Cov}{\operatorname{Cov}}
 \newtheorem{proposition}{Proposition}
-\title{When Does a Deep Galerkin Control Help?\\A Monte Carlo Study of Basket Options to 100 Assets}
+\title{When One Asset Carries the Basket:\\Certified Conditional Controls for Lognormal Sums}
 \author{Siddhartha G.\\Independent research preprint}
 \begin{document}
 \maketitle
 \begin{abstract}
-A neural option pricer can supply a price directly or supply a gradient that reduces the sampling error of Monte Carlo pricing. We study when the second use earns its computational cost. We first recover a one-asset experiment in which incorrect centering concealed an 8.95\% price error behind an estimated standard error below $5\times10^{-7}$. We replace the terminal-value control with a predictable stochastic integral, fit coefficients on independent paths, and compare the resulting Deep Galerkin Method (DGM) estimator with classical controls and randomized quasi-Monte Carlo. Across six dimensions from 1 to 100, the learned control's value depends strongly on its training budget and comparator. In five assets it cuts sampling error by a factor of 5.4 against plain Monte Carlo, yet adding it to a geometric basket control lowers sampling error by only 17\%. At 100 assets a tenfold increase in training lowers fitted neural sampling error by 40\%, and reduces the sampling error of the combined estimator below that of the geometric control at equal path count. In a latency sensitivity check, however, the geometric control at 16,384 paths gives three times smaller RMSE in about two-thirds of the time. The artifact includes the raw estimates and frozen models for the corrected experiments.
+Two baskets of the same dimension can require very different Monte Carlo controls. A polynomial of the total basket works well when many small positions average out, yet its tail error can dominate when one asset carries most of the variance. We construct a control with two orthogonal components: a strike-based ReLU expansion centered exactly over the largest idiosyncratic exposure, and a fitted polynomial of the remaining basket. Quantizing a tilted strike distribution gives the expansion positive weights and a computable bound on the residual variance attributable to the largest asset. We prove the bound and relate the second error term to diversification of the remaining positions. In a concentrated 100-asset benchmark, the 65-cell control gives a sampling standard error of $6.1\times10^{-7}$ against $3.7\times10^{-4}$ for a validation-selected global polynomial. The ordering reverses on the diffuse benchmark, where the polynomial reaches $5.6\times10^{-10}$. Tests on new 64- and 256-asset portfolios, an unconstrained learned readout, inner stratification, and Gaussian quadrature identify where the gain survives and where a simpler numerical rule suffices.
 \end{abstract}
 
 \section{Introduction}
-A portfolio system may query the same pricing surface thousands of times. A neural approximation makes those queries cheap after training, but it can return a biased price and unreliable sensitivities. A different use for the same network is to estimate the exposure of an option to the next Brownian increment. Subtracting that exposure path by path can reduce Monte Carlo (MC) variance while preserving the expected discounted payoff. For arithmetic basket calls, this strategy faces a particularly strong alternative: the payoff on the geometric basket is closely related and has a known price.
+A basket of one hundred names can be a hundred small bets or a single large bet accompanied by ninety-nine small ones. Both have a hundred-dimensional pricing PDE. After integrating their common market shock, however, the first basket concentrates near its mean while the second retains a large, skewed source of variation. This difference determines which part of the payoff warrants a flexible approximation.
 
-We ask three empirical questions. How much precision does the neural gradient buy at a fixed path count? How much remains after applying the geometric control? Would spending the same time on additional classical paths give more accurate prices? We compare the direct surrogate, its gradient with and without an independent coefficient fit, and its contribution to a two-control estimator. At 100 assets we vary only the training horizon while keeping initialization, collocation streams, pilot paths, and evaluation paths paired. The resulting experiment distinguishes a poorly calibrated gradient from a control that is redundant after the geometric payoff has been included.
+Our starting point was a Deep Galerkin Method (DGM) price network whose gradient enters an unbiased martingale control. In the original diffuse 100-asset experiment, a geometric control at 16,384 evaluation paths achieved $5.6\times10^{-5}$ RMSE in 69 ms, while combining the learned gradient and the geometric control at 1,024 paths gave $1.71\times10^{-4}$ in 105 ms. This raised a different research question. If most nonlinear variation comes from a single exposure, can one model that exposure with a small network whose contribution to price uncertainty has a computable bound?
 
-DGM trains a gated network from PDE and terminal residuals \cite{sirignano2018}. Deep BSDE solvers instead learn through a time-discretized stochastic system \cite{han2018}. Neural martingale controls for parametric pricing PDEs already appear in Sabat\'e Vidales et al.\ \cite{vidales2022}, and Hinds and Tretyakov study direct optimization of neural controls for diffusions and jump processes \cite{hinds2023}. The contribution here is an estimator audit and a controlled comparison of incremental accuracy and cost. The inherited FBSDE code supplies only an at-the-money prediction; a ranking against contemporary neural pricing methods would require separate matched implementations.
+We answer for positive weighted lognormal sums with a shared multiplicative factor. First, we decompose residual variance into within- and between-bulk terms, where the \emph{bulk} denotes the sum after removing one asset. Second, we construct a positive hinge expansion from the option's effective strike distribution. Each hinge admits an exact conditional mean. Its largest approximation gap gives a variance certificate independent of the number of other assets. Third, we vary the weight distribution, common-factor loading and idiosyncratic volatilities independently and test the method on fresh portfolio compositions. The fitted part of the architecture has just five coefficients. Its principal competitor is a global polynomial on the same smoothed payoff; the experiments give both estimators regimes in which they win.
 
-\section{A price surface and a Monte Carlo estimator}
-\paragraph{Market and target.}
-In a risk-neutral, constant-coefficient Black--Scholes market \cite{black1973}, let $x_i=\log(S_i/K)$,
-$dx_t=\mu\,dt+B\,dW_t$, $\mu_i=r-\sigma_i^2/2$, and $BB^\top=A$ with $A_{ij}=\rho_{ij}\sigma_i\sigma_j$. Brownian motion $W$ has $d$ independent components. For equal weights, $\phi(x)=K(d^{-1}\sum_i e^{x_i}-1)^+$, $Y=e^{-rT}\phi(x_T)$, and $v=\E Y$ at the specified initial state. The pricing function solves $\mathcal Lu=0$ with $u(T,x)=\phi(x)$, where
+\paragraph{Relation to prior work.}
+Bayer, Siebenmorgen and Tempone \cite{bayer} integrate a common Gaussian direction to smooth basket payoffs. Things become harder when one residual direction still dominates. Dinge\c{c} and H\"ormann \cite{dingec} combine conditional simulation with a geometric exercise event and quadratic controls. Jipreze and Date \cite{jipreze} exploit analytical basket bounds as controls. Regress-later networks use closed-form conditional expectations of ReLU units for hedging \cite{lokeshwar}. Jensen partitions and worst-gap bounds for first-order loss functions also have a substantial history \cite{rossi}. DGM and neural martingale controls address more general PDE and SDE problems \cite{sirignano2018,vidales2022,hinds2023}. Our contribution is the use of a strike-partition error to certify one orthogonal component of an unbiased basket control, together with a test of the diversification condition needed for the other component. The architecture exploits terminal factor structure that a general PDE solver need not have.
+
+\section{Conditional architecture}
+\paragraph{Model.}
+Take maturity one and absorb discounting into the strike $k=Ke^{-r}$. Let $L=\exp(cZ_0-c^2/2)$ and $X_i=a_i\exp(v_i Z_i-v_i^2/2)$ for independent standard normals, positive $c,v_i$, and $a_i=w_iS_{0,i}>0$ with $\sum_i w_i=1$. The target is $\E[(L\sum_i X_i-k)^+]$. This is the European basket price with log-return covariance $c^2\mathbf1\mathbf1^\top+\operatorname{diag}(v_i^2)$. Write $\Phi$ for the standard normal CDF. For $x,h,s>0$ define
 \[
- \mathcal L u=u_t+\mu^\top\nabla u+\tfrac12\operatorname{tr}(A\nabla^2u)-ru.
+ \mathcal C(x,h,s)=x\Phi(d_1)-h\Phi(d_1-s),\qquad d_1=\log(x/h)/s+s/2 .
 \]
-Exact Gaussian transitions give $x_{t+h}=x_t+\mu h+B\sqrt h\,Z$ for a fresh standard normal $Z$.
+For $h\le0$ set $\mathcal C=x-h$. Conditional on the asset-specific shocks the payoff becomes $F(A)=\mathcal C(A,k,c)$, where $A=\sum_i X_i$. Choose the leading asset $D=X_j$ deterministically by largest variance $a_j^2(e^{v_j^2}-1)$. Write $B=A-D$. Since $D$ and $B$ are independent, each terminal hinge with strike $h$ has the zero-mean innovation
+\begin{equation}
+ U_h=(B+D-h)^+-\mathcal C(a_j,h-B,v_j),\qquad \E[U_h\mid B]=0 .
+ \label{eq:hinge}
+\end{equation}
+The formula applies path by path, including when the bulk alone exceeds the hinge strike.
 
-\paragraph{A failure of centering.}
-The prototype paired the realized payoff with a near-terminal network prediction $D$, using the initial network price $m$ as its center. For fixed $b$, the adjusted mean differs from $v$ by $-b(\E D-m)$. In particular take $D=\phi(x_T)$, $b=e^{-rT}$, and even $m=v$. Every adjusted observation equals $e^{-rT}v$, with zero sample variance. Discounting the control alone also leaves a problem: for regular $u$,
-$\E[e^{-rT}u(T,x_T)]-u(0,x_0)=\E\int_0^T e^{-rt}\mathcal Lu(t,x_t)\,dt$.
-For the saved one-asset case at $S_0=K=T=1$, $r=.05$, $\sigma=.2$, the reported price was $0.09515635$ against the exact $0.10450584$. The discrepancy spans about 21,638 reported standard errors. This example motivates the choice of a control whose mean follows from the simulation design.
-
-\paragraph{Gated price network.}
-Set $z=(t,x)$ and embed it as $h_0=\tanh(W_0 z+b_0)$. In each layer, the carry, update and reset gates $c,a,s$ are separate componentwise tanh affine functions of $(z,h)$. The candidate and next state are
+\paragraph{A strike distribution supplies the network.}
+Under the probability change $dQ=L\,dP$, $H=k/L$ has $\log H\sim N(\mu,c^2)$ for $\mu=\log k-c^2/2$ and $\E_Q H=k$. Thus $F(x)=\E_Q[(x-H)^+]$. Partition the positive half-line into $J$ intervals $I_l$. Set $\pi_l=Q(I_l)$, $h_l=\E_Q[H\mid I_l]$, and $s(x)=\sum_l\pi_l(x-h_l)^+$. The positive weights sum to one and $\sum_l\pi_lh_l=k$. The network is convex with left and right asymptotic slopes zero and one. Its centering operator is available in closed form:
 \[
- g=\tanh(W_gz+U_g(s\odot h)+b_g),\qquad
- h'=(1-a)\odot g+c\odot h .
+ C_s=s(B+D)-\E[s(B+D)\mid B]=\sum_{l=1}^{J}\pi_l U_{h_l}.
 \]
-A linear readout gives $u_\theta$. Adam minimizes
-$\E|\mathcal L u_\theta(t,x)|^2+10\E|u_\theta(T,x)-\phi(x)|^2$.
-Both losses draw independent Gaussian log prices with marginal standard deviation $0.3$; time is uniform on $[0,T]$ in the interior. The Hessian contraction uses one autodifferentiated row per coordinate. The MLP comparator replaces every gate block by a tanh affine layer. Both networks have smooth outputs and the exact payoff enters training only through the terminal loss.
-\begin{figure}[ht]
-\centering\includegraphics[width=.96\linewidth]{generated/architecture.pdf}
-\caption{The same frozen DGM serves two roles. On the upper branch a forward pass or its derivative is the output. On the lower branch the network supplies a predictable control on independent pilot and evaluation paths. Only evaluation paths enter the final mean.}
+We train the second head using powers of $q=(B-\E B)/\operatorname{sd}(B)$. If $P=(q^i-\E q^i)_{i=1}^5$, an independent pilot fits $\hat\beta$ by least squares of $F(A)-C_s$ on $P$ with an intercept. On fresh paths the estimate is the sample mean of $F(A)-C_s-\hat\beta^\top P$. The centering moments are analytical. Only fitted slopes are transferred from pilot to evaluation.
+\begin{figure}[ht]\centering
+\includegraphics[width=.94\linewidth]{generated/conditional_architecture.pdf}
+\caption{The leading-asset branch evaluates paired ReLU payoffs and their conditional lognormal prices. The bulk branch evaluates five standardized moments. Conditional centering makes their population covariance zero even when the bulk is highly variable.}
 \end{figure}
 
-\paragraph{Two zero-mean controls.}
-On a deterministic grid $0=t_0<\cdots<t_M=T$, define
-\[
- C_\theta=\sum_{k=0}^{M-1} e^{-rt_k}\nabla_xu_\theta(t_k,x_{t_k})^\top B\,\Delta W_k,
- \qquad G=e^{-rT}K(e^{\bar x_T}-1)^+-v_g ,
-\]
-where the bar averages components. The geometric price $v_g$ follows by integration of a scalar normal with mean $m=\bar x_0+\bar\mu T$ and variance $q=T\mathbf1^\top A\mathbf1/d^2$:
-\[
- v_g=K e^{-rT}\{e^{m+q/2}\Phi((m+q)/\sqrt q)-\Phi(m/\sqrt q)\}.
-\]
-At $q=0$ use the deterministic payoff. Fit coefficients $\hat b$ by centered least squares on independent pilot observations of $(Y,G,C_\theta)$, using standardized columns and an SVD. Evaluation uses the exact control means, both zero. The fixed neural ablation uses coefficient one and omits $G$.
+\paragraph{Partition choice.}
+Our boundaries at probabilities $l/J$ are quantiles of the density proportional to $\sqrt{f_H}$ with respect to $dh$, where $f_H$ is the lognormal density under $Q$. In log coordinates this design law is $N(\mu+c^2,2c^2)$. It widens the tails relative to equal-probability cells. The local Jensen gap of a short cell of length $\ell$ with nearly constant density $f$ is approximately $f\ell^2/8$; the design approximately equalizes these interior gaps. The certificate below is exact for the actual cells and needs no high-resolution assumption. Computing probabilities and truncated first moments uses two normal CDF differences per cell. A path costs $O(d+J)$ operations. In comparison, applying $J$ conditional hinges after \emph{every} asset reveal costs $O(dJ)$.
 
-\begin{proposition}
-Condition on independent training and pilot information $\mathcal H$. Suppose the frozen integrands are predictable and conditionally square integrable, $\hat b$ is finite and $\mathcal H$-measurable, and $(Y,G)$ are integrable. On $N$ fresh independent paths the mean of $Y-\hat b_1G-\hat b_2 C_\theta$ has conditional expectation $v$.
+\section{What the certificate controls}
+\begin{proposition}[Variance decomposition and leading-asset certificate]\label{prop:split}
+Let $F(B+D)$ have a finite second moment. Freeze $s$ and the bulk coefficients independently of evaluation. Let $m(B)=\E[F(B+D)\mid B]$, $e=F-s$, and $p(B)=\hat\beta^\top P$. Then the adjusted path has the target mean and variance
+\begin{equation}
+ \E\Var(e(B+D)\mid B)+\Var(m(B)-p(B)).
+ \label{eq:variance}
+\end{equation}
+For the strike partition above define $\delta=\max_l \E_Q[(h_l-H)^+\mathbf{1}_{H\in I_l}]$. The first term of \eqref{eq:variance} is at most $\delta^2/4$ for every independent bulk distribution with the stated moments.
 \end{proposition}
 \begin{proof}
-At each left endpoint the gradient is already determined when the independent zero-mean increment is drawn. Conditional expectation at that time annihilates the corresponding summand. Iteration gives $\E[C_\theta\mid\mathcal H]=0$. The lognormal formula gives $\E[G\mid\mathcal H]=0$. Linearity gives the result, and integrability of the adjusted payoff implies unconditional unbiasedness.
+Both controls have mean zero. Subtract the conditional expectation of the adjusted path given $B$; the result is $e(B+D)-\E[e(B+D)\mid B]$. The law of total variance gives \eqref{eq:variance}. Jensen's inequality gives $F(x)\ge s(x)$. For a given $x$, cells wholly above or below $x$ contribute zero gap because their hinge is affine throughout the cell. Within the remaining cell the gap increases up to $h_l$ and decreases thereafter: its derivative away from $h_l$ is $Q(H\le x,H\in I_l)-\pi_l\mathbf{1}_{x>h_l}$. Its maximum is therefore the stated truncated expectation. Thus $0\le e(x)\le\delta$ everywhere. Any variable in this interval has variance at most $\delta^2/4$, also conditionally.
 \end{proof}
-The continuous-time exact exposure $h^*_t=e^{-rt}B^\top\nabla u(t,x_t)$ satisfies $Y-v=\int(h^*_t)^\top dW_t$. By It\^o isometry the unit-coefficient residual variance is $\E\int_0^T\|h_t^*-h_t\|^2dt$ for any admissible stepwise exposure $h$. This explains why coarsening a control grid changes precision even with an exact gradient, and why reversing a good gradient can increase variance.
+For $N$ independent evaluation paths the certificate for the leading contribution to squared SE is $\delta^2/(4N)$. The bulk variance, training instability, floating-point error and market-model error lie outside this bound. Dropping the evaluation-path correction changes the target: the resulting lower approximation has bias in $[-\delta,0]$.
 
-\paragraph{The increment worth paying for.}
-Write $\widetilde C=C_\theta-G\Cov(C_\theta,G)/\Var(G)$. Projecting $Y$ onto the span of $(G,C_\theta)$ reduces population variance beyond the optimal geometric control by $\Cov(Y,\widetilde C)^2/\Var(\widetilde C)$ when the denominator is positive. This follows by orthogonality to $G$ and scalar least squares. A near-redundant learned exposure can have substantial marginal correlation with the payoff. At fixed precision, with per-path cost $c$ and residual variance $s^2$, the leading evaluation cost scales as $cs^2/\varepsilon^2$ at target SE $\varepsilon$. Training, calibration and pilot overhead must be added for a cold-start comparison. Finite pilot coefficients can worsen the population-optimal tradeoff.
+\begin{proposition}[Diversification of the bulk]\label{prop:bulk}
+Let $b=\E B$, $p\ge1$, and $M=\sup_{x>0}|F^{(p+1)}(x)|<\infty$. Among centered bulk polynomials of degree at most $p$, the smallest second term of \eqref{eq:variance} is bounded by
+\[
+ \frac{M^2}{((p+1)!)^2}\E|B-b|^{2p+2}.
+\]
+If the bulk has $n$ independent constituents, each with mean $O(1/n)$ uniformly and with uniformly bounded log-volatility, this oracle bound is $O(n^{-(p+1)})$ at fixed $c,k,p$.
+\end{proposition}
+\begin{proof}
+Differentiate under the expectation to obtain $m^{(p+1)}(b')=\E F^{(p+1)}(b'+D)$. For the lognormal call the higher derivatives are bounded on the positive half-line because Gaussian log-density decay dominates powers at either end. Center the degree-$p$ Taylor polynomial of $m$ about $b$; centering its constant has no effect on variance. Taylor's remainder gives the inequality. Expand the even central moment of the independent sum. A term containing any singleton centered constituent vanishes. At most $p+1$ distinct indices remain in any nonzero term, giving $O(n^{p+1})$ index choices, each contributing $O(n^{-2p-2})$ by the bounded lognormal moments.
+\end{proof}
+The same argument favors a global polynomial when \emph{all} positions diversify. Conversely, if a fixed nondegenerate lognormal constituent remains and the independent bulk tends to a constant in every fixed moment, the optimal global polynomial of fixed degree retains nonzero residual variance. Its moment Gram matrix converges to the positive-definite matrix for a translated lognormal. Projection error converges by moment convergence and uniform integrability, and $F$ is nonpolynomial on the limiting support. Removing the leading exposure addresses this obstruction. A second large name left in $B$ can restore it. The rate concerns population coefficients; finite pilot regression can have larger risk.
 
 \section{Experimental design}
-All experiments use $K=T=1$, $r=.05$, $\sigma_i=.2$, and off-diagonal correlation $.3$. For $d>1$ set $S_{0,i}=m_0\exp(-.12+.24(i-1)/(d-1))$, with $m_0\in\{.85,1,1.15\}$; at $d=1$ use $S_0=m_0$. Each is one spot vector. References are analytic in one asset and otherwise obtained from 16 independent scrambles of 32,768 Sobol points each. Reported RMSE includes the error of this common reference. Scrambled Sobol is also a competitor at the smaller evaluation budget of eight scrambles of 128 points.
+All prices use $K=1$, $r=.05$. In the primary 100-asset factorial experiment, the three bits in Table~\ref{tab:factorial} mean (1) equal weights or 35\% on the first name with the remainder equally divided, (2) common loading $.2\sqrt{.3}$ or $.035$, and (3) constant idiosyncratic loading $.2\sqrt{.7}$ or a linear progression from $.35$ to $.65$. Spot prices progress geometrically from $m_0 e^{-.12}$ to $m_0 e^{.12}$. Central cases use $m_0=1$. Endpoints 000 and 111 also run at $m_0=.85,1.15$ for $d=100$ and at $m_0=1$ for $d=5,25$. Case 000 reproduces the market of the preceding DGM study. The risk share is $\Var(D)/\Var(A)$ after eliminating $L$.
 
-\begin{table}[ht]
-\centering
-\caption{Training protocols. Each dimension and architecture uses seeds 11, 29, and 47. The 400-step experiment continues the deterministic training trajectory from the same initialization.}
-\begin{tabular}{llrrrr}\toprule
-Assets & Architecture & Width & Layers & Batch & Updates\\\midrule
-1, 5, 10 & DGM and MLP & 32 & 2 & 64 & 300\\
-25, 50, 100 & DGM & 16 & 1 & 32 & 40\\
-100 & DGM & 16 & 1 & 32 & 400\\\bottomrule
-\end{tabular}
-\end{table}
+The final control uses 2,048 pilot paths per fit and a separate 4,096-path validation set to select the global polynomial degree from 1 to 5. Validation can also select between this polynomial and the 65-cell split by smaller estimated residual variance. For each of three independent pilot seeds we run 24 fresh evaluations of 1,024 paths, pairing innovations across methods. Path SE is the residual sample standard deviation divided by $\sqrt N$. RMS SE aggregates its square over trials. RMSE uses an independent numerical reference. For that reference, separate fit and validation sets of 8,192 paths choose between a global quintic and a 65-knot secant control, followed by 16 independent scrambled Sobol estimates of 8,192 points each. The reference SE is the standard error across scramble means. Both reference candidates have analytically centered controls. Comparing against the earlier independent 100-asset reference at three diffuse states gives differences of at most 1.14 combined reference SEs.
 
-We use double precision on CPU with Adam at $10^{-3}$, gradient clipping at norm one, and fixed final checkpoints. For each frozen model and scenario, eight evaluations use 1,024 paths and eight time steps; fitted controls have a separate 1,024-path pilot. Classical MC, antithetic sampling and the geometric control simulate exact terminal states directly. Antithetic standard errors (SEs) use 512 independent pair means, Sobol SEs use independent scramble means, and ordinary MC SEs use path residuals. RMS SE is the root mean square of reported SEs across runs. RMSE is the root mean square of the price deviations from the reference. Repetitions do not add training seeds. The two 100-asset budgets reuse reference and path streams; repeating a classical row provides no extra independent evidence.
+The classical comparator fits four centered variables: the geometric-exercise payoff $(LA-k)\mathbf{1}_{LG>k}$, the weighted sum of individual calls, and the first two centered powers of $A$. Here $G$ is the weighted geometric average of the idiosyncratic spot factors. We integrate out $L$ in both payoff-based controls. This combines published control principles \cite{dingec,jipreze}; the appendix specifies our implementation. Other comparisons include conditional MC, randomized Sobol, sequential reveal networks, stratified inner simulation and deterministic quadrature. The architecture was developed in stages. We first observed the weakness of a full reveal network, then tested the two-branch model, and finally tested the certified version on fresh streams. Comparisons across these stages are exploratory. The final portfolio study changes both portfolio construction and dimension.
 
 \section{Results}
-\paragraph{The small-basket regime.}
-At central spots in five assets, plain MC, pilot-fitted DGM, geometric control and combined control have RMS SEs of $31.8$, $5.94$, $3.24$ and $2.70$ respectively, in units of $10^{-4}$. Adding the network cuts geometric-control SE by 17\% while increasing mean evaluation-plus-pilot time from $3.75$ to $378$ ms. At ten assets the reduction is from $2.59$ to $2.31$ in the same units. In one asset the geometric and arithmetic payoffs coincide, yielding a roundoff-level residual. At five assets the three-spot relative $L^2$ error of the direct DGM price is $4.27\%$ versus $15.89\%$ for the equal-width MLP; the networks differ in parameter count. The full central-scenario results and Greek errors appear in the appendix.
-
-\paragraph{Scaling the corrected control.}
-Table~\ref{tab:high} compares the control choices on the same problem sizes. At 100 assets after 40 updates the fixed gradient amplifies the plain MC sampling error. Fitting its scale on the pilot largely removes this penalty, but the neural control alone still leaves nearly all the original sampling uncertainty. Adding the geometric control yields almost the same RMS SE as the geometric control alone. Figure~\ref{fig:high} distinguishes this high-dimensional screening configuration from its longer-trained counterpart. The change in depth and width between the low- and high-dimensional protocols precludes attributing the whole trend to dimension.
-
-\begin{table}[ht]\centering
-\caption{Central-scenario RMS SE in units of $10^{-4}$ at 1,024 evaluation paths. Fixed and fitted use the DGM gradient alone. Both fits the geometric and DGM controls jointly. Each neural cell aggregates eight repetitions for each of three training seeds; classical cells use eight repetitions.}\label{tab:high}
-\input{generated/high_dim.tex}
+\begin{table}[ht]\centering\small
+\caption{Central 100-asset factorial results. RMS SE is in discounted price units. Ratio is polynomial divided by 65-cell split RMS SE. Values above one favor the split. The interval is a paired percentile bootstrap, resampling 24 repetitions within each of three fixed pilots 4,000 times. Picks counts validation selections of the split out of three.}\label{tab:factorial}
+\resizebox{\linewidth}{!}{\input{generated/conditional_factorial.tex}}
 \end{table}
+
+\paragraph{The crossover is large and bidirectional.}
+In case 111, one asset contributes 90\% of idiosyncratic basket variance. The split control reduces RMS SE from $3.67\times10^{-4}$ for the global polynomial to $6.07\times10^{-7}$. Held-out RMSE is $5.88\times10^{-7}$ against a reference with SE $2.06\times10^{-8}$. Median warm evaluation takes 5.0 ms for the split, 2.8 ms for the polynomial and 19.9 ms for the classical comparator at the same path count. In case 000 the global polynomial is roughly 250 times more precise than the split. Cases 001 and 010 have bootstrap intervals that include parity. Concentration alone does not fix the size of the gain: changing marginal volatility or reducing common-factor smoothing changes it by orders of magnitude. The intervals condition on fitted pilots and describe observed evaluation variation. High powers of lognormal shocks can produce rare residuals beyond these trials.
+
 \begin{figure}[ht]\centering
-\includegraphics[width=\linewidth]{generated/high_dim.pdf}
-\caption{Left: central-scenario control precision at 40 updates. Right: the 100-asset training-budget ablation. Each line tracks one initialization and the same eight evaluation streams; the vertical scale is common across seeds within the panel.}\label{fig:high}
+\includegraphics[width=\linewidth]{generated/conditional_regimes.pdf}
+\caption{Left: relative precision across dimension under the diffuse and stress designs. Right: the deterministic gap $F-s$ at three widths in the stress design. Dotted lines are their all-input maxima, evaluated analytically at cell means.}\label{fig:regime}
 \end{figure}
 
-\paragraph{Training budget and surrogate prices.}
-Table~\ref{tab:directhigh} evaluates the network output before Monte Carlo correction. For each seed the metric is $100\|\hat v-v_{\rm ref}\|_2/\|v_{\rm ref}\|_2$ across the three spot vectors. A level error constant in space disappears upon taking the gradient, whereas a localized oscillation in the learned price can make a large contribution to gradient error. Accordingly, relative price error alone cannot predict the efficiency of the corrected estimator.
-\begin{table}[ht]\centering
-\caption{Direct relative price error (\%) at the three declared states, by training seed. Training time is the mean across the three fits on the study machine.}\label{tab:directhigh}
-\input{generated/high_dim_direct.tex}
+\paragraph{What is gained by constraining the network?}
+At the central stress state the uniform-gap certificates are $2.57\times10^{-4}$, $3.34\times10^{-5}$ and $4.94\times10^{-6}$ at widths 9, 25 and 65. With 1,024 paths the last value bounds the leading contribution to SE by $7.72\times10^{-8}$. The measured total SE is several times larger: further refinement of the leading head alone faces the bulk term in \eqref{eq:variance}. A freely fitted 25-knot readout was numerically unstable in sparse tails, with RMS SE as large as 10.3 in the diffuse narrow-loading case 010. Replacing its coefficients with fixed positive strike masses removes this mode of extrapolation. Pilot estimation of the bulk can still fail: the 5-asset stress result in the appendix remains poor and variable. Across the 16 primary scenarios the validation selector attained the smaller of the two aggregate RMS SEs in 14; the largest observed ratio to the better choice was 4.50. This finite-pilot rule has no uniform selection guarantee.
+
+\paragraph{New portfolios and a second large position.}
+We generated new weights, spots and volatilities at 64 and 256 assets. Each dimension has one portfolio each with zero, one, or two large positions. In the latter two cases half the initial weight is assigned to the large positions. Spots are independently log-uniform in $[e^{-.22},e^{.22}]$, idiosyncratic loadings uniform in $[.23,.60]$, and the common loading is $.055$. The two large positions share their initial weight equally and may have different variance contributions. An unbiased alternative stratifies the leading normal via 32 or 128 independently jittered equal-probability strata for each random bulk, and fits the same centered bulk powers. Each method receives 1,024 outer draws after 2,048 pilot draws. Table~\ref{tab:port} includes the extra inner work in timings.
+\begin{table}[ht]\centering\small
+\caption{New portfolio RMSE and median evaluation latency. Poly. is a fitted global quintic. Large counts the deliberately large positions. Share is the largest idiosyncratic variance fraction. Timings include sampling and uncertainty calculation, exclude fitting, and correspond to the indicated method.}\label{tab:port}
+\resizebox{\linewidth}{!}{\input{generated/conditional_portfolios.tex}}
 \end{table}
+The largest gains appear with one heavy position. With two heavy names at 64 assets, the split and 128-stratum errors are close. With 256 diffuse positions the global polynomial is slightly more accurate than the split. Each row describes one fixed portfolio under repeated simulation; it does not estimate population performance over randomly drawn portfolios.
 
-\paragraph{A held-out latency comparison.}
-At the central 100-asset state we freeze the three longer-trained networks and compare the combined estimator with a classical estimator given additional paths. An independent timing calibration takes five geometric timings at each power of two from 1,024 to 65,536 and five combined timings per checkpoint at 1,024 paths. We choose the geometric count whose median time is closest to the combined median and freeze that count before scoring. Both estimators fit a pilot of 1,024 and include the fit in elapsed time. We alternate execution order across 24 fresh repetitions per seed. The discrete calibration grid permits a latency mismatch; Table~\ref{tab:latency} reports the realized times. Training cost is excluded, favoring reuse of a previously trained network.
-\begin{table}[ht]\centering
-\caption{Held-out warm-cost comparison at 100 assets. Each method has 72 estimates. Times include coefficient fitting, evaluation and uncertainty calculation. RMS SE and RMSE are in units of $10^{-4}$. The independent common reference has SE $5.10\times10^{-7}$.}\label{tab:latency}
-\input{generated/latency.tex}
-\end{table}
-Increasing training from 40 to 400 steps lowers fitted neural RMS SE by 40\% at 100 assets ($25.24$ to $15.21$ in table units). After the geometric control, the change is from $1.91$ to $1.62$. At the low and high spot centers the longer-trained combined estimator yields $1.09$ and $1.25$, compared with $1.18$ and $1.31$ for geometric control alone. The benefit is largest in the central scenario among these three states. Direct-price error remains substantial even after additional training (Table~\ref{tab:directhigh}).
- 
-At the calibrated count, geometric control has approximately 4.3 times smaller held-out RMSE at 21\% longer median latency. To test sensitivity to the discrete timing grid, we subsequently repeated the comparison with half the selected geometric count, reusing the same evaluation seeds. Table~\ref{tab:half} reports this post hoc sensitivity check; it is a second workload, not another 72 independent neural accuracy observations.
-\begin{table}[ht]\centering
-\caption{Sensitivity to choosing the next lower geometric path budget. Columns and units match Table~\ref{tab:latency}.}\label{tab:half}
-\input{generated/latency_half.tex}
-\end{table}
+\paragraph{A deterministic quadrature challenger.}
+At the two central 100-asset endpoints we also replace the inner expectation over $D$ by 16-, 64-, or 256-point Gauss--Hermite quadrature, retaining fitted bulk controls. A finite quadrature rule can change the target. We audit conditional values against adaptive integration at 41 empirical bulk quantiles. For stress case 111 the maximum observed error is $1.3\times10^{-4}$ for 16 nodes and $4.6\times10^{-7}$ for 64 nodes. The 64-node rule yields lower price RMSE ($2.3\times10^{-7}$) than the unbiased split at about double the median evaluation time (10.1 ms). At 256 nodes the conditional grid error is at numerical precision. In the diffuse case even 16 nodes suffice on that grid. These checks favor deterministic quadrature when its bias is acceptable and verifiable for the intended inputs. They give no global quadrature guarantee. Omitting the sampled residual from the 65-cell split also lowers sampling variance but produces measurable bias (Appendix~\ref{app:quad}).
 
-At 16,384 evaluation paths the geometric estimator takes 69.2 ms against 105.3 ms for the combined estimator and lowers RMSE from $1.71$ to $0.56$ in table units. The 95\% percentile bootstrap intervals for the combined-to-geometric RMSE ratio are \input{generated/latency_interval.tex} at 32,768 paths and \input{generated/latency_half_interval.tex} at 16,384. We resample paired repetitions within each frozen checkpoint 10,000 times. These intervals condition on the three trained models and the common reference. They quantify evaluation uncertainty only.
+\section{Discussion}
+The structural assumption is that a common Gaussian factor can be integrated exactly and a remaining independent lognormal component isolated. Under this model, the strike partition certifies the error of treating the largest asset with a finite ReLU expansion. The exact variance decomposition directs attention to the remaining basket when increasing the number of hinges stops helping. It also explains why the best control on a diffuse portfolio can be a polynomial of its total value.
 
-\paragraph{Calibration and Greeks.}
-An exact geometric-payoff gradient isolates the control discretization error. With 64 steps its unit-coefficient variance reduction factors average 216, 237 and 243 at $d=1,5,10$. Reversing the sign at eight steps gives a variance ratio around $.256$, or roughly four times the plain variance. With learned controls, 80 independent one-dimensional pilot/evaluation pairs per checkpoint give observed coverage from 93.75\% to 100\% across six checkpoints for nominal 95\% intervals. A separate grid of 101 spots at three times shows DGM Gamma relative error rising from 22.31\% at inception to 72.74\% at $t=.9$. Price estimator calibration and direct hedge accuracy measure different properties.
-
-\section{Limitations and conclusion}
-The experiments cover one European payoff family, one correlation structure, one volatility and three initial vectors per dimension. Although each path has 100 stochastic coordinates in the largest case, equal weights and exchangeable covariance favor low-dimensional geometric approximations. Three training seeds and short fixed budgets leave convergence open. Numerical reference uncertainty is shared across repetitions. The timing calibration targets one CPU, market and warm workload; small path budgets need not extrapolate linearly. Direct variance-trained integrands, tuned BSDE solvers, GPU batch economics and realistic market calibration remain outside the comparison. Greek errors near expiry make deployment for hedging premature.
-
-A predictable DGM exposure supplies a valid Monte Carlo correction even when its direct prices are poor. In these baskets, usefulness depends on how much residual payoff variation the network explains after the geometric control and what that explanation costs. The budget and timing ablations make both quantities measurable. They support comparing a proposed learned pricing system against the fastest applicable classical control before claiming a pricing advantage.
+The experiments use synthetic European claims with positive weights, fixed maturity and no dividends. A general covariance matrix need not leave independent residuals after extracting the common factor; heterogeneous common loadings need not admit the scalar call formula. Negative weights, path dependence, stochastic volatility and early exercise require different centering operators. The inequalities do not bound market-model error, fitted bulk coefficients or errors in Greeks. Fits and timing comparisons were performed on a single CPU. The head is analytically parameterized for this payoff; its success does not establish general-purpose neural solver superiority. Extending the decomposition to several nondiversifying exposures while retaining an inexpensive conditional expectation is the open problem most directly suggested by the two-heavy-name experiment.
 
 \bibliographystyle{plain}
 \bibliography{references}
-\clearpage
-\appendix
-\section{Historical experiments and provenance}
-The earlier public prototype at revision \texttt{a2ef132} reported the following high-dimensional aggregates. Scaling relative $L^2$ and comparison mean relative error (MRE) use different evaluations. The prototype includes terminal-value and delta-integral control code paths, a 50,000-path cap in a runner labelled 100,000, and scripts that rescale saved SEs. The available records do not independently validate the aggregate SE ratios. They are preserved here as historical reports and play no part in Tables~\ref{tab:high}--\ref{tab:latency}.
-\begin{center}\resizebox{\linewidth}{!}{\input{generated/legacy_high_dim_table.tex}}\end{center}
-The two-asset ablation summary reports relative $L^2$ error of 3.89\% for tanh DGM and 3.38\% for tanh MLP. The soft-constraint entry gives 3.63\%. Uniform, risk-neutral and adaptive sampling entries give 5.14\%, 3.39\% and 4.59\%. These archived configurations lack multi-seed uncertainty, and the adaptive sampler had a gradient-disabled fallback. The numbers describe the archive; causal attribution to sampling policy would require a corrected rerun. Their source is \path{results/ablations/ablation_summary.json} in the prototype.
+\clearpage\appendix
+\section{Reproduction and comparison with DGM--MC}
+All inputs, experiment manifests, pilot fit specifications, per-repeat prices and standard errors are at \url{https://github.com/sidg2hp/dgm-mc/tree/codex/conditional-basket-controls}.
+The parent study, \emph{When Does a Deep Galerkin Control Help?}, is preserved at revision \texttt{03638f8}. Its DGM used predictable spatial gradients over eight simulated time steps. Its measured central combined RMS SE at 100 assets was $1.62\times10^{-4}$ at 1,024 paths after 400 training updates. Table~\ref{tab:factorial}'s first row prices the same contract with a different estimator and new random streams. The parent experiment established a baseline for the present work; no neural checkpoint was reused in the split control. The earlier biased terminal-prediction estimator and unverified archival claims play no role in the new measurements.
 
-\section{Supporting numerical results}
-\begin{center}\small\input{generated/performance_table.tex}\end{center}
-Central-state diagnostics in the 300-update study. Warm milliseconds exclude training. RMSE uses the reference for each dimension. The combined and fitted neural variants share path generation and timing instrumentation. Their identical timings reflect that shared implementation.
+All runs used float64 on an Intel Core i5-12450HX with one numerical-library thread. Rounded elapsed times were 93 s for the sequential reveal study, 58 s for the split ablation, 37 s for the certified factorial evaluation, 46 s for the new portfolios and 9 s for the quadrature comparison. These describe a local research run under ordinary system load. Certificate-study timing rotates method order and excludes the pilot and validation. The portfolio study also stores pilot timings. Independent deterministic seed namespaces separate reference, fitting, selection and scoring. The paired bootstrap conditions on training seeds. Source hashes and immutable per-run completion receipts accompany the records. The manuscript and experiments were prepared with AI coding and writing assistance.
 
-\begin{center}\small\input{generated/learned_coverage_table.tex}\end{center}
-Coverage concerns the nominal 95\% Student-$t$ interval over repeated evaluation paths for each frozen checkpoint; Wilson intervals quantify binomial uncertainty. Bias MCSE is the estimated standard error of the mean signed deviation across repetitions.
-\begin{center}\small\input{generated/greeks_table.tex}\end{center}
-Errors compare one-dimensional price, Delta and Gamma with the exact Black--Scholes quantities at 101 equally spaced spots in $[0.6,1.4]$, averaged over three training seeds.
+\section{Analytic details}
+If the standard-normal boundaries of $I_l$ under $Q$ are $u,v$, then $\pi_l=\Phi(v)-\Phi(u)$ and $\pi_l h_l=k[\Phi(v-c)-\Phi(u-c)]$. Let $t_l=(\log h_l-\mu)/c$. The exact gap for this cell is
+$h_l[\Phi(t_l)-\Phi(u)]-k[\Phi(t_l-c)-\Phi(u-c)]$.
+The readout needs neither optimization over hinge locations nor quadrature on the leading asset. On each path its correction restores the expectation lost under the Jensen approximation. Conditional lognormal integration, moment centering, and certificate tests are available in the artifact.
 
-\section{Computational artifact}
-The repository \url{https://github.com/sidg2hp/dgm-mc/tree/codex/high-dimensional-controls} contains configurations, environment manifests, hash-checked checkpoints and raw estimates. Reproduction commands appear in its README. Inputs and outcomes are synthetic market simulations. The earlier source audit inventories 299 files across the prototype and its companion manuscript directory. The high-dimensional screening and budget benchmarks used a 12th-generation Intel Core i5-12450HX, one thread per numerical library, and respectively 92 and 320 seconds of elapsed time. Some benchmark execution overlapped with other local work; the interleaved latency comparisons were run after training completed. The December extension uses the corrected implementation at revision \texttt{f819ed1} with new configurations, timing measurements and reporting code. An AI coding assistant helped recover artifacts, implement experiments and draft this preprint. All experimental tables derive from measured outputs or explicitly attributed historical records.
+For a constituent with normalized mean one and log-volatility $v_i$, raw moments are $\exp(j(j-1)v_i^2/2)$. Convert these to cumulants, multiply the $j$th cumulant by $(a_i/\operatorname{sd}(B))^j$, and sum over the bulk by independence. Set the first cumulant to zero and convert back to moments. This yields, for example, $\E q^4=\kappa_4+3\kappa_2^2$ and $\E q^5=\kappa_5+10\kappa_2\kappa_3$. Pilot OLS standardizes columns and truncates singular values below $10^{-7}$ times the largest. Orthogonality in Proposition~\ref{prop:split} is a population identity.
+
+For the geometric-exercise comparator take $g=\log G=\sum_i w_i(\log S_{0,i}+v_i Z_i-v_i^2/2)$. Given the idiosyncratic shocks its conditional payoff is $A\Phi(t+c)-k\Phi(t)$, $t=(g-c^2/2-\log k)/c$. For $m=\E\log(LG)$, $V=c^2+\sum_i w_i^2v_i^2$, its unconditional mean is
+$\sum_i a_i\Phi((m-\log k+c^2+w_i v_i^2)/\sqrt V)-k\Phi((m-\log k)/\sqrt V)$ by Gaussian tilting. The other payoff control, $\sum_i w_i(LS_{0,i}\exp(v_iZ_i-v_i^2/2)-k)^+$, has mean $\sum_i w_i\mathcal C(S_{0,i},k,\sqrt{c^2+v_i^2})$.
+
+\section{Architecture ablations}
+\begin{center}\resizebox{\linewidth}{!}{\input{generated/conditional_ablations.tex}}\end{center}
+RMS SE in price units. Bulk and Lead use one branch alone. Free fits both branches with unconstrained hinge coefficients. Secant fixes the leading readout to interpolation slopes at 25 strikes over $\log k\pm6c$. These four original ablations use 512 evaluation paths, 12 repetitions per pilot. Q9, Q25 and Q65 use the certified readout, 1,024 paths and 24 fresh repetitions per pilot. Width comparisons within each protocol share draws; cross-protocol columns differ in seeds and path counts. The stress case at five assets illustrates how a narrow empirical training distribution and high-degree powers can leave rare outcomes poorly controlled.
+
+\begin{center}\resizebox{\linewidth}{!}{\input{generated/conditional_reveal.tex}}\end{center}
+An earlier screening experiment used every asset reveal. Replace unrevealed assets by their mean in the running sum and compute centered hinges at each reveal. Tied sums each hinge's innovations over all reveals; Mod.\ adds a second weight proportional to remaining variance fraction. Rev.\ reverses the descending-variance ordering. Centers are deterministic knots within three standard deviations of the mean (positive knots only). Least squares uses 2,048 pilot and 512 evaluation paths. Geo.\ is the raw geometric-payoff control before common-factor integration. Cond.\ uses only common-factor integration. Cubic and quintic fit centered powers of the whole amplitude thereafter. Each row summarizes three pilot fits with 12 evaluation repetitions. The sequential architecture retains information about order but pays for a hinge bank at every asset.
+
+\section{Numerical integration diagnostics}\label{app:quad}
+\begin{center}\small\input{generated/conditional_quadrature.tex}\end{center}
+Grid max error compares the conditional expectation approximation at 41 empirical quantiles of an independent bulk sample of size 8,192 against adaptive integration over a standard normal truncated at $\pm12$ with requested absolute and relative tolerances $2\times10^{-13}$. With these parameters the omitted Gaussian tail is negligible at the reported precision. Finite Gauss--Hermite orders and the uncorrected conditional lower spline all use the same degree-five basis on the bulk. The table reports median evaluation time over 72 trials per method. Main-study reference SEs for the diffuse and concentrated endpoints are $3.28\times10^{-11}$ and $2.06\times10^{-8}$, respectively. Reference error is shared across price comparisons and is excluded from per-estimate SEs.
 \clearpage\input{checklist.tex}
 \end{document}

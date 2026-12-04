@@ -1,129 +1,50 @@
-# DGMâ€“MC: cost-aware hybrid neuralâ€“Monte Carlo option pricing
+# When One Asset Carries the Basket
 
-This is an isolated, self-contained reconstruction of the sibling
-`dgm_option_pricing/` and `neurips_submission/` research projects. Neither
-original folder is modified. It uses Python/PyTorch, but deliberately does not
-import legacy modules or reuse their checkpoints or numerical claims.
+[Read the paper](paper/main.pdf) · [Edit the manuscript](paper/main.tex) · [Download the results by experiment, case, and method](paper/generated/conditional_summary.csv)
 
-The intended method is **DGM-MC**: DGM is used both as an amortized batched
-pricing/Greek surrogate and as a predictable martingale control inside a fresh
-Monte Carlo estimator. An independent pilot can select plain MC, classical
-controls, neural controls or a combined control using an explicit cost model.
-The neural branch is optional; classical MC is the correctness fallback.
+This branch develops a conditional control variate for weighted European basket calls. A fixed, positive ReLU network approximates the payoff after integration of a common market shock. Its hinges have exact conditional prices given the sum of the smaller exposures. Five independently fitted moment coefficients handle that remaining sum. The paper proves an all-input variance bound for the leading-asset contribution and a separate oracle bound for a diversified remainder.
 
-**Status:** research artifact, not an industry standard and not a demonstrated
-state-of-the-art method. The legacy terminal-value control variate is biased;
-its tiny reported standard error is not evidence of accurate pricing.
-See `docs/DGM_MC_POSITIONING.md`, `docs/OPTION_PRICING_DGM_AUDIT.md` and
-`docs/AUDIT.md` before using any old results.
+The original DGM–MC investigation remains available as a [separate paper and computational artifact](https://github.com/sidg2hp/dgm-mc/tree/03638f8). [Recovery notes](docs/RECOVERY.md) document the original projects and historical claims.
 
-The corrected method subtracts a predictable, left-endpoint stochastic integral
-from an exactly simulated discounted payoff. A frozen approximate neural model
-can change variance, but does not change the estimator's expectation. Coefficients
-are fitted on an independent pilot, never on final evaluation paths. Geometric
-basket controls and scrambled Sobol provide strong non-neural comparators.
-The repository does not claim that DGM-MC is already better than FBSDE or plain
-MC at equal total cost; the matched-cost experiment needed for that claim is
-specified explicitly.
-
-## Manuscript and measurements
-
-[Read the preprint](paper/main.pdf) or [edit the LaTeX source](paper/main.tex). The six-page main text uses the official NeurIPS 2026 preprint style. References, historical results, supporting diagnostics and the author checklist are included in the PDF.
-
-At 100 assets, training the same DGM for 400 rather than 40 steps lowered fitted neural RMS sampling error by 40% at the central state. At a fixed 1,024-path evaluation budget, combining the longer-trained gradient with the geometric control lowered RMS SE from 0.000192 to 0.000162. In the timing sensitivity experiment the geometric-only estimator at 16,384 paths achieved smaller RMSE (0.000056 vs 0.000171) and lower median elapsed time (69.2 vs 105.3 ms). Each measurement conditions on the declared software, hardware and market.
+## Experiments
 
 | Evidence | Location |
 |---|---|
-| Original corrected study, 18 models at d=1,5,10 and classical baselines through 100 | [Measurements](results/cpu_verified) |
-| Nine new DGM models at d=25,50,100 across three seeds | [Screening run](results/high_dim_screen) |
-| Three longer fits at d=100 with paired randomness | [Training ablation](results/d100_budget) |
-| Interleaved timing comparison and lower-budget sensitivity | [Calibrated run](results/latency), [sensitivity](results/latency_half) |
-| All high-dimensional scenarios, methods and source lineage | [CSV](paper/generated/high_dim_summary.csv), [hashes](paper/generated/high_dim_lineage.json) |
-| Price and Greek diagnostics and coverage | [Measurements](results/diagnostics) |
-| Historical prototype claims, archived ablations and source audit | [Recovery notes](docs/RECOVERY.md), [original audit](docs/AUDIT.md) |
+| Sequential reveal architecture, ordering and parameter-sharing ablations | [Reveal study](results/reveal) |
+| Split architecture, unconstrained readout, individual heads and secant interpolation | [Split study](results/split) |
+| Strike-quantization width sweep, independent selection, classical controls, and factorial study | [Certificate study](results/certificate) |
+| Portfolios at 64 and 256 assets with zero, one and two large positions | [Portfolio study](results/portfolios) |
+| Gauss–Hermite evaluation, high-accuracy conditional checks and uncorrected lower spline | [Quadrature study](results/quadrature) |
 
-The extension used a single CPU thread and completed training benchmarks in roughly seven minutes of aggregate elapsed time. Timings for those benchmarks partly overlap. The cost-aware selector is a prototype; the paper evaluates explicit estimator choices.
+The concentrated 100-asset case favors the split, while the diffuse 100-asset case favors the global polynomial. The proof certifies one component of the sampling variance. The portfolio experiments and the deterministic quadrature comparison include regimes in which other methods attain smaller error.
 
-## Reproduce
+## Reproduction
 
-Run commands **inside this directory**, not either legacy project:
+Run from the repository root. The study used Python 3.10, NumPy, SciPy, Matplotlib and CPU PyTorch. Install with `python -m pip install -e ".[test]"`. On PowerShell set the numerical library thread counts before running Python:
 
-```bash
-python -m pip install -e ".[test]"
-python -m pytest -q
-python -m dgm_mc.benchmark --config configs/smoke.json --output results/smoke
-python -m dgm_mc.benchmark --config configs/cpu_verified.json --output results/reproduction
-python -m dgm_mc.report --input results/reproduction
+```powershell
+$env:OPENBLAS_NUM_THREADS="1"
+$env:MKL_NUM_THREADS="1"
+$env:OMP_NUM_THREADS="1"
 ```
 
-Run directories are immutable: a second run at an existing output path fails
-rather than silently reusing stale results. Use a new destination for reruns.
-Training and evaluation are CPU/float64 by design in this reference version.
-The actual run manifest records software, hardware class, source hashes, command,
-seeds, and configuration. No paid compute or external service is required.
+The following commands rerun the experiments in new, immutable directories. The certificate study consumes the verified split run.
 
-Regenerate the delivered paper from committed measurements (no training needed):
+```sh
+python -m dgm_mc.reveal_study --output results/repeat_reveal
+python -m dgm_mc.split_study --output results/repeat_split
+python -m dgm_mc.certificate_study --split-run results/repeat_split --output results/repeat_certificate
+python -m dgm_mc.portfolio_study --output results/repeat_portfolios
+python -m dgm_mc.quadrature_study --output results/repeat_quadrature
+```
 
-```bash
-python -m dgm_mc.report --input results/cpu_verified --paper-dir paper/generated
-python -m dgm_mc.diagnostic_report --input results/diagnostics --output paper/generated
-python -m dgm_mc.high_dim_report
+To regenerate the paper from the committed runs:
+
+```sh
+python -m dgm_mc.conditional_report
 python -m dgm_mc.build_paper
 python -m dgm_mc.verify
+python -m pytest -q
 ```
 
-The PDF build needs `pdflatex` and `bibtex`. It uses standard packages, disables
-shell escape and MiKTeX automatic package installation, and does not change
-global settings. Final author/affiliation and conference-format review remain.
-
-To rerun the high-dimensional experiments, set OPENBLAS_NUM_THREADS, OMP_NUM_THREADS and MKL_NUM_THREADS to 1 before starting Python. Use unused output directories. The following commands generate fresh measurements, while the manuscript report command above reads the committed measurements. New timings and the calibrated geometric path count can differ by machine.
-
-```bash
-python -m dgm_mc.benchmark --config configs/high_dim_screen.json --output results/repeat_screen
-python -m dgm_mc.benchmark --config configs/d100_budget.json --output results/repeat_budget
-python -m dgm_mc.budget_comparison --run results/repeat_budget --output results/repeat_latency
-python -m dgm_mc.budget_comparison --run results/repeat_budget --output results/repeat_half --sensitivity results/repeat_latency/comparison.json
-```
-
-Reproduce the independent 1D extension:
-
-```bash
-python -m dgm_mc.diagnostics --models results/reproduction/models --output results/reproduction_diagnostics --repeats 80 --paths 1024
-```
-
-Try a different spot vector under a checkpoint's recorded market:
-
-```bash
-python -m dgm_mc.price --model results/cpu_verified/models/dgm_d5_seed11.json --spots 0.9 0.95 1.0 1.05 1.1 --paths 4096 --steps 16 --seed 901
-```
-
-Checkpoint loading uses PyTorch's restricted weights-only mode, validates hashes
-and matches market/architecture metadata. It never silently substitutes an
-untrained model. The returned interval is an asymptotic research diagnostic.
-
-For this machine, single-thread BLAS settings were used for the measured study:
-`OPENBLAS_NUM_THREADS=1`, `OMP_NUM_THREADS=1`, `MKL_NUM_THREADS=1` (set before
-Python starts). The manifest records Python 3.10.8, NumPy 2.2.6, SciPy 1.15.3
-and PyTorch 2.12.0+cpu. Different numerical libraries/hardware may change timings
-and random realizations; scientific replication is not a promise of identical
-floating-point bytes. Git preserves the committed evidence's bytes for hash checks.
-
-The optional legacy integrity check requires the two original sibling folders:
-`python -m dgm_mc.audit --legacy-parent .. --verify`. It verified 299 eligible
-original research files unchanged. No other command requires those folders.
-
-## Layout
-
-- `dgm_mc/`: validated market model, smooth DGM/MLP, exact PDE residual,
-  Monte Carlo estimators, cost-aware DGM-MC selection, benchmark and reporting commands.
-- `tests/`: mathematical and statistical regression checks.
-- `configs/`: small smoke run and declared CPU study.
-- `results/`: newly measured records, checkpoints, reference uncertainty,
-  generated CSV/figures and summaries. Legacy evidence stays separate.
-- `audit/`: hashes and machine-readable checks of inherited artifacts.
-- `docs/`: audit, statistical protocol, literature and submission limitations.
-- `paper/`: standalone LaTeX manuscript and generated result tables.
-
-No license is assigned to the inherited projects. This reconstruction cites
-their provenance and the underlying published methods; licensing and final
-authorship should be confirmed by the research owner before broader reuse.
+The report verifies the experiment receipts before reading any rows. The PDF requires pdflatex and bibtex. The full manifest, seeds, per-repetition estimates, sampled reference uncertainty and timed workloads accompany each run. The public manuscript uses the official NeurIPS 2026 preprint style. Authorship and the licensing of inherited assets require owner review before submission.

@@ -57,7 +57,18 @@ def main():
         if (comparison["source_completion"] != extensions["d100_budget"] or
                 len(comparison["records"]) != 144):
             raise ValueError("Latency study provenance mismatch")
-    print(f"Verified {len(data['records'])} main estimates, all checkpoints, diagnostics, reports and paper hashes.")
+    lineage = json.loads((paper / "generated/conditional_lineage.json").read_text())
+    for name in ("reveal", "split", "certificate", "portfolios", "quadrature"):
+        folder = ROOT / "results" / name
+        verify_hashes(folder, {"completion.json": lineage[name]})
+        files = json.loads((folder / "completion.json").read_text())["files"]
+        verify_hashes(folder, files)
+        if name == "certificate":
+            for filename in files:
+                if filename != "manifest.json":
+                    source_hash = json.loads((folder / filename).read_text())["source_sha256"]
+                    verify_hashes(ROOT / "results/split", {filename: source_hash})
+    print("Verified the five conditional-control studies, their manuscript, and the earlier DGM evidence.")
 
 
 if __name__ == "__main__":

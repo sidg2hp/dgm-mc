@@ -32,16 +32,25 @@
       "main.tex"
     ]
   ],
-  "source_sha256": "cbb6aa7da743f5fbc64399a4aa3f152c9b3ab5b3d69608ad159ee81b6c51ebc4",
+  "source_sha256": "3cf9dfff3643493fa5962544a841f8df6c9457b907b1026c91b9ecb44befa0ec",
   "support_sha256": {
     "neurips_2026.sty": "c3fc2894e83d2517ca18b66741d6c595986d97957dc08ec08bb2125a7ec4555a",
-    "checklist.tex": "c4608f4d01399930de02de05f4ef071e2af1bf023a0dea7c5d49621f9c3305ce"
+    "checklist.tex": "885341f80da25096f32b13346dc1800aa50206b3e12e3e94c8eb58e9df4af03b"
   },
-  "bibliography_sha256": "57c17d72921649a225445ac8af25203312235af49bd127e3335c42db21f17e9d",
-  "pdf_sha256": "9f9b22da7231f5c0c9239ab75be4ddc315536f71301df77c600b59e6208cbd69",
+  "bibliography_sha256": "cd783dc38113340934074e83f623b2f3865c5538dc9e98583929b33cf2b5acdc",
+  "pdf_sha256": "853145eba524fb061f89675c0a45c9df5ce652980915521d4efd9d3ce994fb38",
   "generated_sha256": {
     "architecture.pdf": "7da61ed4c241cc147e9512afe03a68f5a42e8622f23c8105281d5502f623613a",
     "calibration_table.tex": "401e40630ba6d6d40f82dc0fe7eb79c262da39efef372c945946e878aca7b7ee",
+    "conditional_ablations.tex": "d77a37c411d5b285be8f6524e739cb5e60c4c4b68b91ef8653951ddbf289224a",
+    "conditional_architecture.pdf": "9be9d4318d74ac9ce64e37eb7a531981ce6451648a8c03af022fcc0bc61b890b",
+    "conditional_factorial.tex": "649784f0947e22cbe2edfd2e4bbdecd3b6c1a1550d6c1dc1d17765191ecaa99c",
+    "conditional_lineage.json": "8429462ff40284b92ed0a8295ee593321b6bc4c5ab854c1ec9da15067bb54e1a",
+    "conditional_portfolios.tex": "1c2e1affabc71b3e1a52c8c6e410b83f25787db30ed6a1807ad4a1559e412263",
+    "conditional_quadrature.tex": "d5b49abf5e40ab404c462baf8b87c3e8733206e3729241088fa2789dd44f0434",
+    "conditional_regimes.pdf": "cbc33431a56a7ff878d6db7fb8139b5e3032d2a90670670d13fbcbf826208068",
+    "conditional_reveal.tex": "77513a4d49c2f64720745e8c9476b8981939eb377b066dbd875512a94e1bda11",
+    "conditional_summary.csv": "f2cf1aac965603870607fa9ad60927833bffbf2fa1eb4852618f40e5a1248b1b",
     "cost_accuracy.pdf": "d1ea21b2d10d4358bc707271b0175d61bbb9c45ce818e1656736a52b3ff8e494",
     "coverage.pdf": "14124178040e08b45837adb24e4af31a2440ae7878902b44dce215599c977c57",
     "diagnostics_lineage.json": "62e96774074d5a9258e4105f449814fc7f8e72bd5b5f5ccde46041d4151e01e9",
