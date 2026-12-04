@@ -14,8 +14,19 @@ def call(mean, strike, vol):
     return np.where(strike > 0, mean * ndtr(d) - strike * ndtr(d-vol), mean-strike)
 
 
+def standardized_moments(mass,vol,sd):
+    d = len(mass)
+    cumulants = np.zeros((6,d))
+    raw = [np.exp(.5*j*(j-1)*vol**2) for j in range(6)]
+    for j in range(1,6):
+        cumulants[j] = raw[j]-sum(comb(j-1,k-1)*cumulants[k]*raw[j-k] for k in range(1,j))
+    kappa = [0,0]+[np.sum(cumulants[j]*(mass/sd)**j) for j in range(2,6)]
+    return np.array([0,kappa[2],kappa[3],kappa[4]+3*kappa[2]**2,
+                             kappa[5]+10*kappa[3]*kappa[2]])
+
+
 class Basket:
-    def __init__(self, d, center, market, knots=13):
+    def __init__(self, d, center, market, knots=13, *, design=None):
         if market not in {"base", "concentrated"}:
             raise ValueError("Unknown market")
         spots = center*np.exp(np.linspace(-.12, .12, d))
@@ -28,6 +39,13 @@ class Basket:
             weights[0] = .35
             self.common = .035
             vol = np.linspace(.35,.65,d)
+        if design is not None:
+            heavy, narrow, volatile = design
+            weights = np.full(d, .65/(d-1) if heavy else 1/d)
+            if heavy:
+                weights[0] = .35
+            self.common = .035 if narrow else .2*np.sqrt(.3)
+            vol = np.linspace(.35,.65,d) if volatile else np.full(d,.2*np.sqrt(.7))
         mass = weights*spots
         variance = mass**2*np.expm1(vol**2)
         order = np.argsort(-variance, kind="stable")
@@ -38,13 +56,7 @@ class Basket:
         self.sd = np.sqrt(variance.sum())
         # Centered cumulants of a sum of independent lognormals, scaled
         # before recurrence to avoid cancellation across d nearly equal means.
-        cumulants = np.zeros((6,d))
-        raw = [np.exp(.5*j*(j-1)*self.vol**2) for j in range(6)]
-        for j in range(1,6):
-            cumulants[j] = raw[j]-sum(comb(j-1,k-1)*cumulants[k]*raw[j-k] for k in range(1,j))
-        kappa = [0,0]+[np.sum(cumulants[j]*(self.mass/self.sd)**j) for j in range(2,6)]
-        self.moments = np.array([0,kappa[2],kappa[3],kappa[4]+3*kappa[2]**2,
-                                 kappa[5]+10*kappa[3]*kappa[2]])
+        self.moments = standardized_moments(self.mass,self.vol,self.sd)
         self.knots = self.mean + self.sd*np.linspace(-3,3,knots)
         self.knots = self.knots[self.knots > 0]
         self.remaining = (self.variance.sum()-np.cumsum(self.variance))/self.variance.sum()
