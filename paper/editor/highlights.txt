@@ -1,0 +1,4 @@
+Frozen DGM gradients give centered controls for Monte Carlo basket prices.
+Price, Delta and Gamma errors are measured against analytic one-asset values.
+Tests through 100 assets quantify the gain beyond a geometric basket control.
+At 100 assets a geometric control gave lower error in a measured time comparison.

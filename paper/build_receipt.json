@@ -32,15 +32,16 @@
       "main.tex"
     ]
   ],
-  "source_sha256": "cbb6aa7da743f5fbc64399a4aa3f152c9b3ab5b3d69608ad159ee81b6c51ebc4",
+  "source_sha256": "57768e624a8478263e96a66f4cf0dda643e68d41c652f35f8f8c133374467978",
   "support_sha256": {
     "neurips_2026.sty": "c3fc2894e83d2517ca18b66741d6c595986d97957dc08ec08bb2125a7ec4555a",
     "checklist.tex": "c4608f4d01399930de02de05f4ef071e2af1bf023a0dea7c5d49621f9c3305ce"
   },
   "bibliography_sha256": "57c17d72921649a225445ac8af25203312235af49bd127e3335c42db21f17e9d",
-  "pdf_sha256": "9f9b22da7231f5c0c9239ab75be4ddc315536f71301df77c600b59e6208cbd69",
+  "pdf_sha256": "9890a611b5b896187085a6685612e32e2996e4979f868cb84207aac695d951bb",
   "generated_sha256": {
     "architecture.pdf": "7da61ed4c241cc147e9512afe03a68f5a42e8622f23c8105281d5502f623613a",
+    "architecture_final.pdf": "a6fc4c7d2b940b41c842215a0b18179d28c64f67d9b87f49862019ff5451789d",
     "calibration_table.tex": "401e40630ba6d6d40f82dc0fe7eb79c262da39efef372c945946e878aca7b7ee",
     "cost_accuracy.pdf": "d1ea21b2d10d4358bc707271b0175d61bbb9c45ce818e1656736a52b3ff8e494",
     "coverage.pdf": "14124178040e08b45837adb24e4af31a2440ae7878902b44dce215599c977c57",
@@ -60,6 +61,7 @@
     "learned_coverage_table.tex": "f3a8e643106c19c682a11f48398a84291e7792ba4e6345d49b0bd1e2fa34d6f7",
     "legacy_high_dim_table.tex": "62ee1c15f90e73c0769acde2f2bf06078b8ddbcbaf48bc5317f93f60c0761f9d",
     "lineage.json": "bcd77f6224a86dd8535283ea0155da62725d4dbd2fcc85a21969f703e3749ef4",
-    "performance_table.tex": "ebebabd9f294374f6f909998a86ad4c2d8e4262a55a1dd9683ff717b91eab7ab"
+    "performance_table.tex": "ebebabd9f294374f6f909998a86ad4c2d8e4262a55a1dd9683ff717b91eab7ab",
+    "spot_gamma.pdf": "da07fdb41f378d3a86de8ce1275b99853aba0fcfdd0d26a892db28d557fd6b82"
   }
 }

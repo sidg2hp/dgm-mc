@@ -28,7 +28,7 @@ specified explicitly.
 
 ## Manuscript and measurements
 
-[Read the preprint](paper/main.pdf) or [edit the LaTeX source](paper/main.tex). The six-page main text uses the official NeurIPS 2026 preprint style. References, historical results, supporting diagnostics and the author checklist are included in the PDF.
+[Read the preprint](paper/main.pdf) or [edit the LaTeX source](paper/main.tex). The journal-neutral manuscript includes a gated-network schematic, scaling curves, one-asset Gamma profiles and an appendix separating archived claims from the corrected measurements. Build both upload PDFs and their source archives with `python tools/package_manuscript.py --output ../submission-final/dgm`. Build the reviewer supplement with `python tools/package_reviewer.py --output ../submission-final/dgm/reviewer-supplement.zip`.
 
 At 100 assets, training the same DGM for 400 rather than 40 steps lowered fitted neural RMS sampling error by 40% at the central state. At a fixed 1,024-path evaluation budget, combining the longer-trained gradient with the geometric control lowered RMS SE from 0.000192 to 0.000162. In the timing sensitivity experiment the geometric-only estimator at 16,384 paths achieved smaller RMSE (0.000056 vs 0.000171) and lower median elapsed time (69.2 vs 105.3 ms). Each measurement conditions on the declared software, hardware and market.
 

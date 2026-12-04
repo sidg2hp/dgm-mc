@@ -1,5 +1,14 @@
-\documentclass{article}
-\usepackage[preprint,nonatbib]{neurips_2026}
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{float}
+\setcounter{topnumber}{4}
+\setcounter{totalnumber}{5}
+\renewcommand{\topfraction}{.93}
+\renewcommand{\textfraction}{.05}
+\renewcommand{\floatpagefraction}{.75}
+\setlength{\textfloatsep}{14pt plus 2pt minus 2pt}
 \usepackage[T1]{fontenc}
 \usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,xcolor}
 \usepackage[hidelinks]{hyperref}
@@ -7,16 +16,21 @@
 \newcommand{\Var}{\operatorname{Var}}
 \newcommand{\Cov}{\operatorname{Cov}}
 \newtheorem{proposition}{Proposition}
-\title{When Does a Deep Galerkin Control Help?\\A Monte Carlo Study of Basket Options to 100 Assets}
-\author{Siddhartha G.\\Independent research preprint}
+\title{Deep Galerkin Controls for Basket Option Pricing}
+\ifdefined\reviewcopy
+  \author{Anonymous manuscript}
+\else
+  \author{Siddhartha G.}
+\fi
+\date{}
 \begin{document}
 \maketitle
 \begin{abstract}
-A neural option pricer can supply a price directly or supply a gradient that reduces the sampling error of Monte Carlo pricing. We study when the second use earns its computational cost. We first recover a one-asset experiment in which incorrect centering concealed an 8.95\% price error behind an estimated standard error below $5\times10^{-7}$. We replace the terminal-value control with a predictable stochastic integral, fit coefficients on independent paths, and compare the resulting Deep Galerkin Method (DGM) estimator with classical controls and randomized quasi-Monte Carlo. Across six dimensions from 1 to 100, the learned control's value depends strongly on its training budget and comparator. In five assets it cuts sampling error by a factor of 5.4 against plain Monte Carlo, yet adding it to a geometric basket control lowers sampling error by only 17\%. At 100 assets a tenfold increase in training lowers fitted neural sampling error by 40\%, and reduces the sampling error of the combined estimator below that of the geometric control at equal path count. In a latency sensitivity check, however, the geometric control at 16,384 paths gives three times smaller RMSE in about two-thirds of the time. The artifact includes the raw estimates and frozen models for the corrected experiments.
+We test whether the gradient of a Deep Galerkin Method (DGM) price network reduces the cost of pricing European arithmetic basket calls. The gradient defines a predictable, zero-mean Monte Carlo control even when the network gives inaccurate prices. We compare it with a geometric basket control and scrambled Sobol sampling in six basket dimensions from one to 100 assets. At five assets and 1,024 paths, the fitted neural control reduces the root mean square standard error by a factor of 5.4 relative to plain Monte Carlo. Adding it to the geometric control reduces the latter's standard error by 17\%. At 100 assets, increasing training from 40 to 400 updates reduces the fitted neural standard error by 40\%. The combined control then improves on the geometric control at equal path count, but the geometric control can process many more paths in the same time. In a held-out timing comparison it gives a root mean square pricing error 23\% as large at 21\% longer median latency. At the next smaller path budget it gives an error 33\% as large at 34\% shorter latency. For these baskets, the incremental precision of the learned gradient does not cover its CPU cost.
 \end{abstract}
 
 \section{Introduction}
-A portfolio system may query the same pricing surface thousands of times. A neural approximation makes those queries cheap after training, but it can return a biased price and unreliable sensitivities. A different use for the same network is to estimate the exposure of an option to the next Brownian increment. Subtracting that exposure path by path can reduce Monte Carlo (MC) variance while preserving the expected discounted payoff. For arithmetic basket calls, this strategy faces a particularly strong alternative: the payoff on the geometric basket is closely related and has a known price.
+A portfolio system may query the same pricing surface thousands of times. A neural approximation makes those queries cheap after training, but it can return a biased price and unreliable sensitivities. The same network can also estimate the exposure of an option to the next Brownian increment. Subtracting that exposure path by path can reduce Monte Carlo (MC) variance while preserving the expected discounted payoff. For arithmetic basket calls, this strategy faces a particularly strong alternative: the payoff on the geometric basket is closely related and has a known price.
 
 We ask three empirical questions. How much precision does the neural gradient buy at a fixed path count? How much remains after applying the geometric control? Would spending the same time on additional classical paths give more accurate prices? We compare the direct surrogate, its gradient with and without an independent coefficient fit, and its contribution to a two-control estimator. At 100 assets we vary only the training horizon while keeping initialization, collocation streams, pilot paths, and evaluation paths paired. The resulting experiment distinguishes a poorly calibrated gradient from a control that is redundant after the geometric payoff has been included.
 
@@ -34,7 +48,7 @@ Exact Gaussian transitions give $x_{t+h}=x_t+\mu h+B\sqrt h\,Z$ for a fresh stan
 \paragraph{A failure of centering.}
 The prototype paired the realized payoff with a near-terminal network prediction $D$, using the initial network price $m$ as its center. For fixed $b$, the adjusted mean differs from $v$ by $-b(\E D-m)$. In particular take $D=\phi(x_T)$, $b=e^{-rT}$, and even $m=v$. Every adjusted observation equals $e^{-rT}v$, with zero sample variance. Discounting the control alone also leaves a problem: for regular $u$,
 $\E[e^{-rT}u(T,x_T)]-u(0,x_0)=\E\int_0^T e^{-rt}\mathcal Lu(t,x_t)\,dt$.
-For the saved one-asset case at $S_0=K=T=1$, $r=.05$, $\sigma=.2$, the reported price was $0.09515635$ against the exact $0.10450584$. The discrepancy spans about 21,638 reported standard errors. This example motivates the choice of a control whose mean follows from the simulation design.
+For the saved one-asset case at $S_0=K=T=1$, $r=.05$, $\sigma=.2$, the reported price was $0.09515635$ against the exact $0.10450584$. The discrepancy spans about 21,638 reported standard errors. The predictable control below has a known mean for any frozen network.
 
 \paragraph{Gated price network.}
 Set $z=(t,x)$ and embed it as $h_0=\tanh(W_0 z+b_0)$. In each layer, the carry, update and reset gates $c,a,s$ are separate componentwise tanh affine functions of $(z,h)$. The candidate and next state are
@@ -44,11 +58,18 @@ Set $z=(t,x)$ and embed it as $h_0=\tanh(W_0 z+b_0)$. In each layer, the carry, 
 \]
 A linear readout gives $u_\theta$. Adam minimizes
 $\E|\mathcal L u_\theta(t,x)|^2+10\E|u_\theta(T,x)-\phi(x)|^2$.
-Both losses draw independent Gaussian log prices with marginal standard deviation $0.3$; time is uniform on $[0,T]$ in the interior. The Hessian contraction uses one autodifferentiated row per coordinate. The MLP comparator replaces every gate block by a tanh affine layer. Both networks have smooth outputs and the exact payoff enters training only through the terminal loss.
-\begin{figure}[ht]
-\centering\includegraphics[width=.96\linewidth]{generated/architecture.pdf}
-\caption{The same frozen DGM serves two roles. On the upper branch a forward pass or its derivative is the output. On the lower branch the network supplies a predictable control on independent pilot and evaluation paths. Only evaluation paths enter the final mean.}
+Both losses draw independent vectors of independent, centered Gaussian log prices with standard deviation $0.3$; time is uniform on $[0,T]$ in the interior. The Hessian contraction uses one autodifferentiated row per coordinate. The MLP comparator replaces every gate block by a tanh affine layer. Both networks have smooth outputs and the exact payoff enters training only through the terminal loss. At width $w$ and input dimension $p=d+1$, a DGM block has $4w(p+w+1)$ parameters and an MLP block has $w(w+1)$. At $d=5$ the models therefore have 10,241 and 2,369 parameters, respectively.
+\begin{figure}[htbp]
+\centering\includegraphics[width=.99\linewidth]{generated/architecture_final.pdf}
+\caption{The same frozen DGM serves two roles. The direct calculation uses one forward pass for a price and differentiation for sensitivities. Pilot paths estimate the coefficients of the controls. Independent evaluation paths give the price and its standard error (SE).}
 \end{figure}
+
+For a one-asset direct price, the hedge sensitivities in spot units follow by the chain rule:
+\[
+ \Delta_\theta=\frac{\partial_xu_\theta}{S},\qquad
+ \Gamma_\theta=\frac{\partial_{xx}u_\theta-\partial_xu_\theta}{S^2}.
+\]
+The Monte Carlo control uses the log-price gradient before this conversion.
 
 \paragraph{Two zero-mean controls.}
 On a deterministic grid $0=t_0<\cdots<t_M=T$, define
@@ -63,7 +84,7 @@ where the bar averages components. The geometric price $v_g$ follows by integrat
 At $q=0$ use the deterministic payoff. Fit coefficients $\hat b$ by centered least squares on independent pilot observations of $(Y,G,C_\theta)$, using standardized columns and an SVD. Evaluation uses the exact control means, both zero. The fixed neural ablation uses coefficient one and omits $G$.
 
 \begin{proposition}
-Condition on independent training and pilot information $\mathcal H$. Suppose the frozen integrands are predictable and conditionally square integrable, $\hat b$ is finite and $\mathcal H$-measurable, and $(Y,G)$ are integrable. On $N$ fresh independent paths the mean of $Y-\hat b_1G-\hat b_2 C_\theta$ has conditional expectation $v$.
+Condition on independent training and pilot information $\mathcal H$. Suppose the frozen integrands are predictable and conditionally square integrable, $\hat b$ is finite and $\mathcal H$-measurable, and $(Y,G)$ are integrable. Assume that the adjusted payoff is integrable over the joint training, pilot and evaluation law. On $N$ fresh independent paths the mean of $Y-\hat b_1G-\hat b_2 C_\theta$ has conditional expectation $v$.
 \end{proposition}
 \begin{proof}
 At each left endpoint the gradient is already determined when the independent zero-mean increment is drawn. Conditional expectation at that time annihilates the corresponding summand. Iteration gives $\E[C_\theta\mid\mathcal H]=0$. The lognormal formula gives $\E[G\mid\mathcal H]=0$. Linearity gives the result, and integrability of the adjusted payoff implies unconditional unbiasedness.
@@ -76,7 +97,7 @@ Write $\widetilde C=C_\theta-G\Cov(C_\theta,G)/\Var(G)$. Projecting $Y$ onto the
 \section{Experimental design}
 All experiments use $K=T=1$, $r=.05$, $\sigma_i=.2$, and off-diagonal correlation $.3$. For $d>1$ set $S_{0,i}=m_0\exp(-.12+.24(i-1)/(d-1))$, with $m_0\in\{.85,1,1.15\}$; at $d=1$ use $S_0=m_0$. Each is one spot vector. References are analytic in one asset and otherwise obtained from 16 independent scrambles of 32,768 Sobol points each. Reported RMSE includes the error of this common reference. Scrambled Sobol is also a competitor at the smaller evaluation budget of eight scrambles of 128 points.
 
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
 \caption{Training protocols. Each dimension and architecture uses seeds 11, 29, and 47. The 400-step experiment continues the deterministic training trajectory from the same initialization.}
 \begin{tabular}{llrrrr}\toprule
@@ -91,37 +112,37 @@ We use double precision on CPU with Adam at $10^{-3}$, gradient clipping at norm
 
 \section{Results}
 \paragraph{The small-basket regime.}
-At central spots in five assets, plain MC, pilot-fitted DGM, geometric control and combined control have RMS SEs of $31.8$, $5.94$, $3.24$ and $2.70$ respectively, in units of $10^{-4}$. Adding the network cuts geometric-control SE by 17\% while increasing mean evaluation-plus-pilot time from $3.75$ to $378$ ms. At ten assets the reduction is from $2.59$ to $2.31$ in the same units. In one asset the geometric and arithmetic payoffs coincide, yielding a roundoff-level residual. At five assets the three-spot relative $L^2$ error of the direct DGM price is $4.27\%$ versus $15.89\%$ for the equal-width MLP; the networks differ in parameter count. The full central-scenario results and Greek errors appear in the appendix.
+At central spots in five assets, plain MC, pilot-fitted DGM, geometric control and combined control have RMS SEs of $31.8$, $5.94$, $3.24$ and $2.70$, respectively, in units of $10^{-4}$. Adding the network cuts geometric-control SE by 17\% while increasing mean evaluation-plus-pilot time from $3.75$ to $378$ ms. At ten assets the reduction is from $2.59$ to $2.31$ in the same units. In one asset the geometric and arithmetic payoffs coincide, yielding a roundoff-level residual. Scrambled Sobol has a smaller RMS SE than either combined control at five and ten assets ($1.77$ and $2.08$ in table units). At five assets the three-spot relative $L^2$ error of the direct DGM price is $4.27\%$ versus $15.89\%$ for the equal-width MLP; the DGM has over four times as many parameters at this width. Appendix~\ref{app:numerical} gives the central-state results and Greek errors.
 
 \paragraph{Scaling the corrected control.}
 Table~\ref{tab:high} compares the control choices on the same problem sizes. At 100 assets after 40 updates the fixed gradient amplifies the plain MC sampling error. Fitting its scale on the pilot largely removes this penalty, but the neural control alone still leaves nearly all the original sampling uncertainty. Adding the geometric control yields almost the same RMS SE as the geometric control alone. Figure~\ref{fig:high} distinguishes this high-dimensional screening configuration from its longer-trained counterpart. The change in depth and width between the low- and high-dimensional protocols precludes attributing the whole trend to dimension.
 
-\begin{table}[ht]\centering
+\begin{table}[htbp]\centering
 \caption{Central-scenario RMS SE in units of $10^{-4}$ at 1,024 evaluation paths. Fixed and fitted use the DGM gradient alone. Both fits the geometric and DGM controls jointly. Each neural cell aggregates eight repetitions for each of three training seeds; classical cells use eight repetitions.}\label{tab:high}
 \input{generated/high_dim.tex}
 \end{table}
-\begin{figure}[ht]\centering
+\begin{figure}[htbp]\centering
 \includegraphics[width=\linewidth]{generated/high_dim.pdf}
 \caption{Left: central-scenario control precision at 40 updates. Right: the 100-asset training-budget ablation. Each line tracks one initialization and the same eight evaluation streams; the vertical scale is common across seeds within the panel.}\label{fig:high}
 \end{figure}
 
 \paragraph{Training budget and surrogate prices.}
 Table~\ref{tab:directhigh} evaluates the network output before Monte Carlo correction. For each seed the metric is $100\|\hat v-v_{\rm ref}\|_2/\|v_{\rm ref}\|_2$ across the three spot vectors. A level error constant in space disappears upon taking the gradient, whereas a localized oscillation in the learned price can make a large contribution to gradient error. Accordingly, relative price error alone cannot predict the efficiency of the corrected estimator.
-\begin{table}[ht]\centering
+\begin{table}[htbp]\centering
 \caption{Direct relative price error (\%) at the three declared states, by training seed. Training time is the mean across the three fits on the study machine.}\label{tab:directhigh}
 \input{generated/high_dim_direct.tex}
 \end{table}
 
 \paragraph{A held-out latency comparison.}
 At the central 100-asset state we freeze the three longer-trained networks and compare the combined estimator with a classical estimator given additional paths. An independent timing calibration takes five geometric timings at each power of two from 1,024 to 65,536 and five combined timings per checkpoint at 1,024 paths. We choose the geometric count whose median time is closest to the combined median and freeze that count before scoring. Both estimators fit a pilot of 1,024 and include the fit in elapsed time. We alternate execution order across 24 fresh repetitions per seed. The discrete calibration grid permits a latency mismatch; Table~\ref{tab:latency} reports the realized times. Training cost is excluded, favoring reuse of a previously trained network.
-\begin{table}[ht]\centering
+\begin{table}[htbp]\centering
 \caption{Held-out warm-cost comparison at 100 assets. Each method has 72 estimates. Times include coefficient fitting, evaluation and uncertainty calculation. RMS SE and RMSE are in units of $10^{-4}$. The independent common reference has SE $5.10\times10^{-7}$.}\label{tab:latency}
 \input{generated/latency.tex}
 \end{table}
-Increasing training from 40 to 400 steps lowers fitted neural RMS SE by 40\% at 100 assets ($25.24$ to $15.21$ in table units). After the geometric control, the change is from $1.91$ to $1.62$. At the low and high spot centers the longer-trained combined estimator yields $1.09$ and $1.25$, compared with $1.18$ and $1.31$ for geometric control alone. The benefit is largest in the central scenario among these three states. Direct-price error remains substantial even after additional training (Table~\ref{tab:directhigh}).
+Increasing training from 40 to 400 steps lowers fitted neural RMS SE by 40\% at 100 assets ($25.24$ to $15.21$ in table units). For the combined control, the change is from $1.91$ to $1.62$ against $1.92$ for the geometric control alone. Scrambled Sobol gives $1.39$ at the same evaluation count. At the low and high spot centers the longer-trained combined estimator yields $1.09$ and $1.25$, compared with $1.18$ and $1.31$ for geometric control alone. The benefit is largest in the central scenario among these three states. Direct-price error remains substantial even after additional training (Table~\ref{tab:directhigh}).
  
-At the calibrated count, geometric control has approximately 4.3 times smaller held-out RMSE at 21\% longer median latency. To test sensitivity to the discrete timing grid, we subsequently repeated the comparison with half the selected geometric count, reusing the same evaluation seeds. Table~\ref{tab:half} reports this post hoc sensitivity check; it is a second workload, not another 72 independent neural accuracy observations.
-\begin{table}[ht]\centering
+At the calibrated count, the geometric control has 23\% of the combined estimator's held-out RMSE and takes 21\% longer. To test sensitivity to the discrete timing grid, we subsequently repeated the comparison with half the selected geometric count, reusing the same evaluation seeds. Table~\ref{tab:half} reports this post hoc sensitivity check; it is a second workload, not another 72 independent neural accuracy observations.
+\begin{table}[htbp]\centering
 \caption{Sensitivity to choosing the next lower geometric path budget. Columns and units match Table~\ref{tab:latency}.}\label{tab:half}
 \input{generated/latency_half.tex}
 \end{table}
@@ -129,32 +150,46 @@ At the calibrated count, geometric control has approximately 4.3 times smaller h
 At 16,384 evaluation paths the geometric estimator takes 69.2 ms against 105.3 ms for the combined estimator and lowers RMSE from $1.71$ to $0.56$ in table units. The 95\% percentile bootstrap intervals for the combined-to-geometric RMSE ratio are \input{generated/latency_interval.tex} at 32,768 paths and \input{generated/latency_half_interval.tex} at 16,384. We resample paired repetitions within each frozen checkpoint 10,000 times. These intervals condition on the three trained models and the common reference. They quantify evaluation uncertainty only.
 
 \paragraph{Calibration and Greeks.}
-An exact geometric-payoff gradient isolates the control discretization error. With 64 steps its unit-coefficient variance reduction factors average 216, 237 and 243 at $d=1,5,10$. Reversing the sign at eight steps gives a variance ratio around $.256$, or roughly four times the plain variance. With learned controls, 80 independent one-dimensional pilot/evaluation pairs per checkpoint give observed coverage from 93.75\% to 100\% across six checkpoints for nominal 95\% intervals. A separate grid of 101 spots at three times shows DGM Gamma relative error rising from 22.31\% at inception to 72.74\% at $t=.9$. Price estimator calibration and direct hedge accuracy measure different properties.
+An exact geometric-payoff gradient isolates the control discretization error. With 64 steps its unit-coefficient ratios of plain to adjusted variance average 216, 237 and 243 at $d=1,5,10$. Reversing the sign at eight steps gives a variance ratio around $.256$, or roughly four times the plain variance. With learned controls, 80 independent one-dimensional pilot/evaluation pairs per checkpoint give observed coverage from 93.75\% to 100\% across six checkpoints for nominal 95\% intervals. A separate grid of 101 spots at three times shows DGM Gamma relative error rising from 22.31\% at inception to 72.74\% at $t=.9$. The DGM's Delta error rises from 5.15\% to 19.40\% over the same times. These direct hedge errors measure deviations from analytic Black--Scholes sensitivities. The coverage experiment instead measures uncertainty in Monte Carlo prices.
+
+Figure~\ref{fig:gamma} shows how the error changes across the spot grid. At $t=.9$, the analytic Gamma peaks sharply near the strike. All three learned curves miss most of that peak, and each has negative Gamma at six or seven grid points.
+\begin{figure}[htbp]
+\centering\includegraphics[width=.90\linewidth]{generated/spot_gamma.pdf}
+\caption{One-asset spot Gamma at inception and with one tenth of a year remaining. The line and band give the mean and range across three independently initialized DGM fits on a common grid of 101 spots. Both panels use the same axes.}\label{fig:gamma}
+\end{figure}
 
 \section{Limitations and conclusion}
-The experiments cover one European payoff family, one correlation structure, one volatility and three initial vectors per dimension. Although each path has 100 stochastic coordinates in the largest case, equal weights and exchangeable covariance favor low-dimensional geometric approximations. Three training seeds and short fixed budgets leave convergence open. Numerical reference uncertainty is shared across repetitions. The timing calibration targets one CPU, market and warm workload; small path budgets need not extrapolate linearly. Direct variance-trained integrands, tuned BSDE solvers, GPU batch economics and realistic market calibration remain outside the comparison. Greek errors near expiry make deployment for hedging premature.
+The experiments cover one European payoff family, one correlation structure, one volatility and three initial vectors per dimension. Although each path has 100 stochastic coordinates in the largest case, equal weights and exchangeable covariance favor low-dimensional geometric approximations. Three training seeds and short fixed budgets leave convergence open. Numerical reference uncertainty is shared across repetitions. The timing calibration targets one CPU, market and warm workload. Small path budgets need not extrapolate linearly. Direct variance-trained integrands, tuned BSDE solvers, GPU batch economics and realistic market calibration remain outside the comparison. Greek errors near expiry make deployment for hedging premature.
 
 A predictable DGM exposure supplies a valid Monte Carlo correction even when its direct prices are poor. In these baskets, usefulness depends on how much residual payoff variation the network explains after the geometric control and what that explanation costs. The budget and timing ablations make both quantities measurable. They support comparing a proposed learned pricing system against the fastest applicable classical control before claiming a pricing advantage.
 
 \bibliographystyle{plain}
 \bibliography{references}
-\clearpage
 \appendix
 \section{Historical experiments and provenance}
-The earlier public prototype at revision \texttt{a2ef132} reported the following high-dimensional aggregates. Scaling relative $L^2$ and comparison mean relative error (MRE) use different evaluations. The prototype includes terminal-value and delta-integral control code paths, a 50,000-path cap in a runner labelled 100,000, and scripts that rescale saved SEs. The available records do not independently validate the aggregate SE ratios. They are preserved here as historical reports and play no part in Tables~\ref{tab:high}--\ref{tab:latency}.
+The earlier prototype reported the following high-dimensional aggregates. Scaling relative $L^2$ and comparison mean relative error (MRE) use different evaluations. The prototype includes terminal-value and delta-integral control code paths, a 50,000-path cap in a runner labelled 100,000, and scripts that rescale saved SEs. The available records do not independently validate the aggregate SE ratios. They are preserved here as historical reports and play no part in Tables~\ref{tab:high}--\ref{tab:latency}.
 \begin{center}\resizebox{\linewidth}{!}{\input{generated/legacy_high_dim_table.tex}}\end{center}
 The two-asset ablation summary reports relative $L^2$ error of 3.89\% for tanh DGM and 3.38\% for tanh MLP. The soft-constraint entry gives 3.63\%. Uniform, risk-neutral and adaptive sampling entries give 5.14\%, 3.39\% and 4.59\%. These archived configurations lack multi-seed uncertainty, and the adaptive sampler had a gradient-disabled fallback. The numbers describe the archive; causal attribution to sampling policy would require a corrected rerun. Their source is \path{results/ablations/ablation_summary.json} in the prototype.
 
-\section{Supporting numerical results}
-\begin{center}\small\input{generated/performance_table.tex}\end{center}
-Central-state diagnostics in the 300-update study. Warm milliseconds exclude training. RMSE uses the reference for each dimension. The combined and fitted neural variants share path generation and timing instrumentation. Their identical timings reflect that shared implementation.
-
-\begin{center}\small\input{generated/learned_coverage_table.tex}\end{center}
-Coverage concerns the nominal 95\% Student-$t$ interval over repeated evaluation paths for each frozen checkpoint; Wilson intervals quantify binomial uncertainty. Bias MCSE is the estimated standard error of the mean signed deviation across repetitions.
-\begin{center}\small\input{generated/greeks_table.tex}\end{center}
-Errors compare one-dimensional price, Delta and Gamma with the exact Black--Scholes quantities at 101 equally spaced spots in $[0.6,1.4]$, averaged over three training seeds.
-
 \section{Computational artifact}
-The repository \url{https://github.com/sidg2hp/dgm-mc/tree/codex/high-dimensional-controls} contains configurations, environment manifests, hash-checked checkpoints and raw estimates. Reproduction commands appear in its README. Inputs and outcomes are synthetic market simulations. The earlier source audit inventories 299 files across the prototype and its companion manuscript directory. The high-dimensional screening and budget benchmarks used a 12th-generation Intel Core i5-12450HX, one thread per numerical library, and respectively 92 and 320 seconds of elapsed time. Some benchmark execution overlapped with other local work; the interleaved latency comparisons were run after training completed. The December extension uses the corrected implementation at revision \texttt{f819ed1} with new configurations, timing measurements and reporting code. An AI coding assistant helped recover artifacts, implement experiments and draft this preprint. All experimental tables derive from measured outputs or explicitly attributed historical records.
-\clearpage\input{checklist.tex}
+The accompanying computational supplement contains configurations, environment manifests, hash-checked checkpoints and raw estimates. Reproduction commands appear in its README. Inputs and outcomes are synthetic market simulations. The earlier source audit inventories 299 files across the prototype and its companion manuscript directory. The high-dimensional screening and budget benchmarks used a 12th-generation Intel Core i5-12450HX, one thread per numerical library, and respectively 92 and 320 seconds of elapsed time. Some benchmark execution overlapped with other local work; the interleaved latency comparisons were run after training completed. An AI coding assistant helped recover artifacts, implement experiments and draft the manuscript. All experimental tables derive from measured outputs or explicitly attributed historical records.
+
+\section{One-asset sensitivities}
+\begin{table}[H]\centering\footnotesize
+\caption{Errors compare one-dimensional price, Delta and Gamma with the exact Black--Scholes quantities at 101 equally spaced spots in $[0.6,1.4]$, averaged over three training seeds.}
+\input{generated/greeks_table.tex}
+\end{table}
+\clearpage
+\section{Supporting numerical results}\label{app:numerical}
+\begin{table}[H]\centering\footnotesize
+\caption{Central-state diagnostics in the 300-update study. Warm milliseconds exclude training. RMSE uses the reference for each dimension. The combined and fitted neural variants share path generation and timing instrumentation. Their identical timings reflect that shared implementation.}
+\input{generated/performance_table.tex}
+\end{table}
+
+\begin{table}[H]\centering\footnotesize
+\caption{Coverage concerns the nominal 95\% Student-$t$ interval over repeated evaluation paths for each frozen checkpoint; Wilson intervals quantify binomial uncertainty. Bias MCSE is the estimated standard error of the mean signed deviation across repetitions.}
+\input{generated/learned_coverage_table.tex}
+\end{table}
+
+
 \end{document}
