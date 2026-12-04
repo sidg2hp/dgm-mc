@@ -32,13 +32,13 @@
       "main.tex"
     ]
   ],
-  "source_sha256": "3cf9dfff3643493fa5962544a841f8df6c9457b907b1026c91b9ecb44befa0ec",
+  "source_sha256": "79d94732e067b87ec4c379ad3b68d8b7da04fe996f6e3fec973f8092a87bfe31",
   "support_sha256": {
     "neurips_2026.sty": "c3fc2894e83d2517ca18b66741d6c595986d97957dc08ec08bb2125a7ec4555a",
-    "checklist.tex": "885341f80da25096f32b13346dc1800aa50206b3e12e3e94c8eb58e9df4af03b"
+    "checklist.tex": "51cd4643bb698f63d0273ff004774e85250f909fc7d7b44f4051510f7ca3bde8"
   },
   "bibliography_sha256": "cd783dc38113340934074e83f623b2f3865c5538dc9e98583929b33cf2b5acdc",
-  "pdf_sha256": "853145eba524fb061f89675c0a45c9df5ce652980915521d4efd9d3ce994fb38",
+  "pdf_sha256": "ceae9c35581d5f23fd2dc2ab41f21cbe1ec347cc023a1af2ab6f1963c2077b53",
   "generated_sha256": {
     "architecture.pdf": "7da61ed4c241cc147e9512afe03a68f5a42e8622f23c8105281d5502f623613a",
     "calibration_table.tex": "401e40630ba6d6d40f82dc0fe7eb79c262da39efef372c945946e878aca7b7ee",
@@ -69,6 +69,11 @@
     "learned_coverage_table.tex": "f3a8e643106c19c682a11f48398a84291e7792ba4e6345d49b0bd1e2fa34d6f7",
     "legacy_high_dim_table.tex": "62ee1c15f90e73c0769acde2f2bf06078b8ddbcbaf48bc5317f93f60c0761f9d",
     "lineage.json": "bcd77f6224a86dd8535283ea0155da62725d4dbd2fcc85a21969f703e3749ef4",
-    "performance_table.tex": "ebebabd9f294374f6f909998a86ad4c2d8e4262a55a1dd9683ff717b91eab7ab"
+    "performance_table.tex": "ebebabd9f294374f6f909998a86ad4c2d8e4262a55a1dd9683ff717b91eab7ab",
+    "runtime_accuracy.tex": "2767df9dd646788c8a3d64e3c81417e71bfb2e21a4acb1542a9bd1c7bd6e3e57",
+    "runtime_cost.tex": "de74c3b87cbc695ccd34d3165e869c2a56e8052934fc664c38e4969311315007",
+    "runtime_lineage.json": "4a9fbf6b7a4ae6f045792eab51ca01512ff4d7ea0b277664c4e67892221020b4",
+    "runtime_service.tex": "59550335e3ba160076b85f25ec5574fe5d7953732b77537c470fe9a3b306eff2",
+    "runtime_summary.csv": "290fb47854bfd442bd55c399def2d4dc0d819cbc15b26d15f5c4052086b30a38"
   }
 }

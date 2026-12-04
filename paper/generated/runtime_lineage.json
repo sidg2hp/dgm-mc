@@ -1,0 +1,48 @@
+{
+  "completion": "0a1ff87adff93da85394d04c313dfdb091f1d9b376bc4db76d6c4335dd949558",
+  "refinement": "7e3ceb34303e798409538647936a2ea52983273340bcb3f3b245d3ec48798651",
+  "ratios": [
+    {
+      "group": 0,
+      "median_ratio": 1.296940547802774,
+      "interval": [
+        1.0314550540863543,
+        1.589062450491616
+      ],
+      "split_wins": 14,
+      "wins_range": [
+        14,
+        15
+      ],
+      "median_reference_fraction": 0.139771973809184
+    },
+    {
+      "group": 1,
+      "median_ratio": 0.12650090092979316,
+      "interval": [
+        0.06236667247173429,
+        0.3012267763921034
+      ],
+      "split_wins": 2,
+      "wins_range": [
+        2,
+        2
+      ],
+      "median_reference_fraction": 0.4167420611820315
+    },
+    {
+      "group": 2,
+      "median_ratio": 1.2768756319806247,
+      "interval": [
+        0.764276612204255,
+        2.719775735780695
+      ],
+      "split_wins": 12,
+      "wins_range": [
+        11,
+        12
+      ],
+      "median_reference_fraction": 0.059393580498423984
+    }
+  ]
+}

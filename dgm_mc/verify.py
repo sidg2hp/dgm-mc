@@ -68,7 +68,14 @@ def main():
                 if filename != "manifest.json":
                     source_hash = json.loads((folder / filename).read_text())["source_sha256"]
                     verify_hashes(ROOT / "results/split", {filename: source_hash})
-    print("Verified the five conditional-control studies, their manuscript, and the earlier DGM evidence.")
+    runtime = ROOT / "results/runtime_portfolios"
+    runtime_lineage = json.loads((paper / "generated/runtime_lineage.json").read_text())
+    verify_hashes(runtime, {"completion.json": runtime_lineage["completion"]})
+    verify_hashes(runtime, json.loads((runtime / "completion.json").read_text())["files"])
+    refined = ROOT / "results/runtime_reference"
+    verify_hashes(refined, {"completion.json": runtime_lineage["refinement"]})
+    verify_hashes(refined, json.loads((refined / "completion.json").read_text())["files"])
+    print("Verified all six conditional-control studies, their manuscript, and the earlier DGM evidence.")
 
 
 if __name__ == "__main__":
