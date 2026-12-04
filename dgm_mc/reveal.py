@@ -46,6 +46,21 @@ class Basket:
                 weights[0] = .35
             self.common = .035 if narrow else .2*np.sqrt(.3)
             vol = np.linspace(.35,.65,d) if volatile else np.full(d,.2*np.sqrt(.7))
+        self._initialize(spots,weights,vol,knots)
+
+    @classmethod
+    def from_factors(cls,spots,weights,vol,common,knots=13):
+        spots,weights,vol = (np.asarray(x,dtype=float) for x in (spots,weights,vol))
+        if (spots.ndim!=1 or len(spots)<2 or weights.shape!=spots.shape or vol.shape!=spots.shape
+            or not all(np.isfinite(x).all() and (x>0).all() for x in (spots,weights,vol))
+            or not np.isclose(weights.sum(),1) or not np.isfinite(common) or common<=0):
+            raise ValueError("Expected positive, normalized one-factor basket inputs")
+        instance=cls.__new__(cls)
+        instance.common=common
+        instance._initialize(spots,weights,vol,knots)
+        return instance
+
+    def _initialize(self,spots,weights,vol,knots):
         mass = weights*spots
         variance = mass**2*np.expm1(vol**2)
         order = np.argsort(-variance, kind="stable")
