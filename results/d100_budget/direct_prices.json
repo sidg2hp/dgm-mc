@@ -1,0 +1,92 @@
+[
+  {
+    "model": "dgm_d100_seed11",
+    "architecture": "dgm",
+    "training_seed": 11,
+    "d": 100,
+    "scenario": "d100_m0.85",
+    "price": -0.07049645536162692,
+    "reference_price": 0.008416160978369443,
+    "reference_se": 5.589266442647737e-07
+  },
+  {
+    "model": "dgm_d100_seed11",
+    "architecture": "dgm",
+    "training_seed": 11,
+    "d": 100,
+    "scenario": "d100_m1",
+    "price": 0.04327174786653492,
+    "reference_price": 0.0735219796016606,
+    "reference_se": 5.102072489814635e-07
+  },
+  {
+    "model": "dgm_d100_seed11",
+    "architecture": "dgm",
+    "training_seed": 11,
+    "d": 100,
+    "scenario": "d100_m1.15",
+    "price": 0.11510232062969984,
+    "reference_price": 0.20353893826589972,
+    "reference_se": 6.092996072526354e-07
+  },
+  {
+    "model": "dgm_d100_seed29",
+    "architecture": "dgm",
+    "training_seed": 29,
+    "d": 100,
+    "scenario": "d100_m0.85",
+    "price": -0.06769800009002133,
+    "reference_price": 0.008416160978369443,
+    "reference_se": 5.589266442647737e-07
+  },
+  {
+    "model": "dgm_d100_seed29",
+    "architecture": "dgm",
+    "training_seed": 29,
+    "d": 100,
+    "scenario": "d100_m1",
+    "price": 0.05871727639671524,
+    "reference_price": 0.0735219796016606,
+    "reference_se": 5.102072489814635e-07
+  },
+  {
+    "model": "dgm_d100_seed29",
+    "architecture": "dgm",
+    "training_seed": 29,
+    "d": 100,
+    "scenario": "d100_m1.15",
+    "price": 0.18659781876791018,
+    "reference_price": 0.20353893826589972,
+    "reference_se": 6.092996072526354e-07
+  },
+  {
+    "model": "dgm_d100_seed47",
+    "architecture": "dgm",
+    "training_seed": 47,
+    "d": 100,
+    "scenario": "d100_m0.85",
+    "price": -0.16527442528827027,
+    "reference_price": 0.008416160978369443,
+    "reference_se": 5.589266442647737e-07
+  },
+  {
+    "model": "dgm_d100_seed47",
+    "architecture": "dgm",
+    "training_seed": 47,
+    "d": 100,
+    "scenario": "d100_m1",
+    "price": 0.018136509335163697,
+    "reference_price": 0.0735219796016606,
+    "reference_se": 5.102072489814635e-07
+  },
+  {
+    "model": "dgm_d100_seed47",
+    "architecture": "dgm",
+    "training_seed": 47,
+    "d": 100,
+    "scenario": "d100_m1.15",
+    "price": 0.11478351248645519,
+    "reference_price": 0.20353893826589972,
+    "reference_se": 6.092996072526354e-07
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "status": "complete",
+  "seconds": 319.5401891998481,
+  "models": 3,
+  "records": 312,
+  "artifact_sha256": {
+    "calibration.json": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f",
+    "direct_prices.json": "39930a0d7ebe1f5b093905cde4e99619d677628a2c28d6b3559c256d26c9a932",
+    "manifest.json": "d427b6bd339a9bf35fa032b71450c3eabba9377b3fed3327f05fc783e15b2ae8",
+    "models/dgm_d100_seed11.json": "93f4d18d5f2b5ef696ea19d72b9266a33a27e3f375ce79c6f2b61c354244123d",
+    "models/dgm_d100_seed11.pt": "18b0b4cb04c158373d58b4351157044c787bc25353e5fa01dbdeba75377fcb67",
+    "models/dgm_d100_seed29.json": "b3f53b23790b955ca1f701fdfdbe99a325817dcfc833071f37d0a3629f3e8b99",
+    "models/dgm_d100_seed29.pt": "07fb6a2a35ba77441aff3c2ed3e7031cdc742c4975a6a919c12a0c9ece2f5fa4",
+    "models/dgm_d100_seed47.json": "8dc7452cee10be81e283b8376c14c0892f0813d0443425ef518301b09d8ee9b7",
+    "models/dgm_d100_seed47.pt": "a6b3da4c35be74a2afc9922ec76d543b1ebfc41fa5ede88a7c9009fbcd942619",
+    "records.json": "2201ff28bda43e28e5ff032eb3cdcaa93b558f9dae3cda2927712b6214039617",
+    "references.json": "73182a5df5041eede040911e2d24b001822ee83adb0a937d7e308f4e3a57ce0e"
+  }
+}
