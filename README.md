@@ -28,6 +28,8 @@ specified explicitly.
 
 ## Manuscript and measurements
 
+The [frozen two-payoff protocol](configs/matched_protocol.md) compares PDE and direct variance training of the identical gated price-gradient network at five assets. Reproduce the table with `python -m dgm_mc.matched_report --output paper/generated`, replay the twenty checkpoints with `python -m dgm_mc.matched_verify`, and repeat timed training and pricing with `python -m dgm_mc.matched_payoffs --output reruns/matched`. The [raw study](results/matched_payoffs/study.json) records clock times, pilot coefficients and all 600 pricing queries.
+
 The 100-asset benchmark now includes a directly variance-trained symmetric neural control. [Training and scoring](dgm_mc/direct_control.py) and [paired evaluation records](results/direct_control) accompany the DGM results.
 
 [Read the preprint](paper/main.pdf) or [edit the LaTeX source](paper/main.tex). The journal-neutral manuscript includes a gated-network schematic, scaling curves, one-asset Gamma profiles and an appendix separating archived claims from the corrected measurements. Build both upload PDFs and their source archives with `python tools/package_manuscript.py --output ../submission-final/dgm`. Build the reviewer supplement with `python tools/package_reviewer.py --output ../submission-final/dgm/reviewer-supplement.zip`.

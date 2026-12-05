@@ -18,8 +18,8 @@ package index or a local wheel cache. All experiments use synthetic inputs.
     python -m pytest -q
     python reproduce.py
 
-The last command verifies the packaged input hashes, loads all 30 frozen
-checkpoints, regenerates the numerical tables and figures in reproduced/,
+The last command verifies the packaged input hashes, loads the 30 original frozen
+checkpoints, replays all 20 matched-objective checkpoints, regenerates the numerical tables and figures in reproduced/,
 and compares every corrected LaTeX table with the archived manuscript values.
 It also writes the lower-dimensional numerical reports to
 results/cpu_verified/reports/. Numerical tables use the archived elapsed times.
@@ -33,6 +33,8 @@ For the full studies, set OPENBLAS_NUM_THREADS, OMP_NUM_THREADS and
 MKL_NUM_THREADS to 1 before starting Python. Install Git for the benchmark's
 optional revision capture. Use a fresh destination for each benchmark.
 
+    python -m dgm_mc.matched_payoffs --output reruns/matched
+    python -m dgm_mc.matched_report --study reruns/matched/study.json --output reruns/matched-report
     python -m dgm_mc.benchmark --config configs/cpu_verified.json --output reruns/main
     python -m dgm_mc.diagnostics --models reruns/main/models --output reruns/diagnostics --repeats 80 --paths 1024
     python -m dgm_mc.benchmark --config configs/high_dim_screen.json --output reruns/screen
@@ -82,6 +84,8 @@ for metadata in models:
 out = Path("reproduced")
 out.mkdir(exist_ok=True)
 for module, args in [
+    ("matched_verify", []),
+    ("matched_report", ["--output", str(out)]),
     ("report", ["--input", "results/cpu_verified", "--paper-dir", str(out)]),
     ("diagnostic_report", ["--input", "results/diagnostics", "--output", str(out)]),
     ("high_dim_report", ["--output", str(out)]),

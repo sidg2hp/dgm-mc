@@ -57,6 +57,8 @@ def main():
         if (comparison["source_completion"] != extensions["d100_budget"] or
                 len(comparison["records"]) != 144):
             raise ValueError("Latency study provenance mismatch")
+    from .matched_verify import verify
+    verify(ROOT / "results/matched_payoffs")
     print(f"Verified {len(data['records'])} main estimates, all checkpoints, diagnostics, reports and paper hashes.")
 
 
