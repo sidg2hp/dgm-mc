@@ -2,3 +2,4 @@ Conditioning separates the largest residual exposure from the rest of the basket
 A strike partition bounds the leading contribution to Monte Carlo variance.
 An oracle polynomial bound relates the remaining variance to diversification.
 Tests on 60 portfolios compare accuracy and computation at a 40 ms target.
+A prospective width rule met the leading-error budget on 48 fresh portfolios.

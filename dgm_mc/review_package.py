@@ -69,10 +69,10 @@ def build_manuscript(dest):
 
 
 def supplement(dest):
-    studies=["reveal","split","certificate","portfolios","quadrature","runtime_portfolios","runtime_reference","equal_paths"]
+    studies=["reveal","split","certificate","portfolios","quadrature","runtime_portfolios","runtime_reference","equal_paths","width","width_reference"]
     modules=["__init__","certified","conditional_split","conditional_report","portfolio_study",
              "provenance","reveal","reveal_study","split_study","certificate_study","quadrature_study",
-             "runtime_study","runtime_reference","runtime_report","high_dim_report","report","equal_paths","equal_paths_report"]
+             "runtime_study","runtime_reference","runtime_report","high_dim_report","report","equal_paths","equal_paths_report","width_study","width_report","width_reference"]
     with ZipFile(dest/"reviewer-supplement.zip","w",ZIP_DEFLATED) as z:
         def add(name,data):
             content=data.lower()
@@ -82,7 +82,7 @@ def supplement(dest):
         for name in modules:
             path="dgm_mc/"+name+".py"
             add(path,(ROOT/path).read_bytes())
-        for name in ["configs/reveal.json","configs/split.json","tests/test_conditional_split.py"]:
+        for name in ["configs/reveal.json","configs/split.json","tests/test_conditional_split.py","docs/WIDTH_PROTOCOL.md"]:
             add(name,(ROOT/name).read_bytes())
         for study in studies:
             folder=ROOT/"results"/study
@@ -109,6 +109,8 @@ python -m pytest -q tests/test_conditional_split.py
 python -m dgm_mc.conditional_report
 python -m dgm_mc.runtime_report
 python -m dgm_mc.equal_paths_report
+python -m dgm_mc.width_report
+python -m dgm_mc.width_reference
 
 These reports validate input checksums and generate the manuscript tables.
 To repeat the new fixed-time study run:
@@ -118,6 +120,11 @@ python -m dgm_mc.runtime_reference --run results/runtime_repeat --output results
 Repeat the matched-path optimized GH64 sensitivity against the archived references:
 python -m dgm_mc.equal_paths --output results/equal_paths_repeat
 python -m dgm_mc.equal_paths_report --run results/equal_paths_repeat
+
+Repeat the prospective width experiment using the frozen protocol in docs/WIDTH_PROTOCOL.md:
+python -m dgm_mc.width_study --output results/width_repeat
+python -m dgm_mc.width_report --run results/width_repeat --table width_repeat.tex
+python -m dgm_mc.width_reference --generate --source results/width_repeat --output results/width_reference_repeat
 
 Other fresh-run entry points are reveal_study, split_study, portfolio_study and
 quadrature_study (each accepts --output). certificate_study also needs --split-run

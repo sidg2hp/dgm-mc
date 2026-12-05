@@ -75,7 +75,12 @@ def main():
     refined = ROOT / "results/runtime_reference"
     verify_hashes(refined, {"completion.json": runtime_lineage["refinement"]})
     verify_hashes(refined, json.loads((refined / "completion.json").read_text())["files"])
-    print("Verified all six conditional-control studies, their manuscript, and the earlier DGM evidence.")
+    for study in ("width", "width_reference", "equal_paths"):
+        folder = ROOT / "results" / study
+        verify_hashes(folder, json.loads((folder / "completion.json").read_text())["files"])
+    from .width_reference import score
+    score(ROOT / "results/width", ROOT / "results/width_reference")
+    print("Verified the conditional-control records, their manuscript, and the earlier DGM evidence.")
 
 
 if __name__ == "__main__":

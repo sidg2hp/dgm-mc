@@ -4,6 +4,8 @@ Please consider “Conditional Monte Carlo for Concentrated Lognormal Baskets”
 
 We separate the leading exposure from the rest of the basket. Conditional expectations of piecewise-linear payoffs give a computable bound on the leading contribution to the estimator's variance. A second result identifies how diversification of the remaining exposures affects the best polynomial control. Experiments vary concentration and volatility separately and compare the method with deterministic quadrature under a measured time budget.
 
+In a prospective test on 48 fresh portfolios, the bound selected a smaller width on 14 and certified the leading-error target on all 48. Selection overhead made the fixed widest default faster in the median paired comparison.
+
 We also benchmark an optimized 64-node Gauss–Hermite rule on the same 20 single-heavy portfolios with equal simulation budgets. Quadrature achieves lower pricing error on 19 portfolios, and the split has lower median query time on the test machine.
 
 A related manuscript, “Deep Galerkin Controls for Basket Option Pricing,” studies neural gradients as Monte Carlo controls. This paper cites a diffuse 100-asset comparison from that project as motivation. The conditional estimator, proofs, and portfolio experiments are distinct. Public versions of the research are available, and code and numerical records accompany the reviewer manuscript.

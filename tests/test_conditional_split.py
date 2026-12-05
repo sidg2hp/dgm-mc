@@ -38,3 +38,16 @@ def test_bulk_moment_centering_by_gaussian_quadrature():
     x,w=np.polynomial.hermite.hermgauss(40)
     a=b.amplitudes(np.column_stack([x*0,np.sqrt(2)*x]))
     np.testing.assert_allclose(w@net.heads(a)[1]/np.sqrt(np.pi),0,atol=2e-11)
+
+
+
+def test_prospective_width_choice_and_shared_bulk_twins():
+    from dgm_mc.width_study import TARGET, choose, leading_mse
+
+    assert choose({9: 2*TARGET, 25: TARGET, 65: 0}) == 25
+    assert choose({9: 2*TARGET, 25: 2*TARGET, 65: 2*TARGET}) == 65
+    b = Basket.from_factors([.96,1.09],[.4,.6],[.25,.4],.1)
+    net = QuantizedSplit(b,9)
+    a = b.amplitudes(np.array([[.3,-.1],[-.2,.8]]))
+    assert leading_mse(net,a,a[:,0]) == pytest.approx(0,abs=1e-28)
+    assert leading_mse(net,a,a[::-1,0]) > 0
