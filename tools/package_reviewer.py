@@ -37,6 +37,7 @@ optional revision capture. Use a fresh destination for each benchmark.
     python -m dgm_mc.diagnostics --models reruns/main/models --output reruns/diagnostics --repeats 80 --paths 1024
     python -m dgm_mc.benchmark --config configs/high_dim_screen.json --output reruns/screen
     python -m dgm_mc.benchmark --config configs/d100_budget.json --output reruns/budget
+    python -m dgm_mc.direct_control --run reruns/budget --study reruns/direct --transfer-from reruns/budget --table reruns/direct.tex
     python -m dgm_mc.budget_comparison --run reruns/budget --output reruns/latency
     python -m dgm_mc.budget_comparison --run reruns/budget --output reruns/half --sensitivity reruns/latency/comparison.json
 
@@ -84,6 +85,7 @@ for module, args in [
     ("report", ["--input", "results/cpu_verified", "--paper-dir", str(out)]),
     ("diagnostic_report", ["--input", "results/diagnostics", "--output", str(out)]),
     ("high_dim_report", ["--output", str(out)]),
+    ("direct_control", ["--study", "results/direct_control", "--table", str(out / "direct_control.tex")]),
 ]:
     subprocess.run([sys.executable, "-m", "dgm_mc." + module, *args], check=True)
 tables = sorted(Path("expected").glob("*.tex"))
