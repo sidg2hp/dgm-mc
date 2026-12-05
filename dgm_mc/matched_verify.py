@@ -1,6 +1,7 @@
 """Replay the independent fixed-path evaluation of every archived gradient."""
 import argparse
 import json
+from hashlib import sha256
 from pathlib import Path
 
 import numpy as np
@@ -14,6 +15,11 @@ def verify(directory):
     torch.set_num_threads(1)
     study = json.loads((directory / "study.json").read_text())
     rows = study["results"]
+    inventory = directory / "checksums.json"
+    if inventory.exists():
+        for name, digest in json.loads(inventory.read_text()).items():
+            if sha256((directory / name).read_bytes()).hexdigest() != digest:
+                raise ValueError(f"Matched experiment checksum mismatch: {name}")
     if len(rows) != 50 or sum(len(row["queries"]) for row in rows) != 600:
         raise ValueError("Incomplete matched-objective records")
     seen = set()
@@ -34,6 +40,10 @@ def verify(directory):
         adjusted = y - c @ row["beta"]
         np.testing.assert_allclose([adjusted.mean(), adjusted.std(ddof=1)/np.sqrt(len(y))],
                                    [row["fixed_mean"], row["fixed_se"]], rtol=1e-9, atol=1e-12)
+    expected = {(kind, method, seed) for kind in ("arithmetic", "max")
+                for method in ("plain", "geometric", "geo_vanilla", "pde", "variance") for seed in SEEDS}
+    if seen != expected:
+        raise ValueError("Missing factorial cells")
     print("Replayed 50 fixed-path estimates including 20 matched-objective checkpoints.")
 
 

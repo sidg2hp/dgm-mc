@@ -32,13 +32,13 @@
       "main.tex"
     ]
   ],
-  "source_sha256": "4d626332c48d43fb3b78fbaa91b1cd851b2a18788df95a75983729816bbd7cd3",
+  "source_sha256": "436006151f621c7a0aa4d6776555fc4c6b4606952d82a8b50fff1e737ce268fb",
   "support_sha256": {
     "neurips_2026.sty": "c3fc2894e83d2517ca18b66741d6c595986d97957dc08ec08bb2125a7ec4555a",
     "checklist.tex": "c4608f4d01399930de02de05f4ef071e2af1bf023a0dea7c5d49621f9c3305ce"
   },
   "bibliography_sha256": "57c17d72921649a225445ac8af25203312235af49bd127e3335c42db21f17e9d",
-  "pdf_sha256": "fac0dab6289d9a4f498119f165b75c669b85c65c4f89ba070d2a5d9069d13313",
+  "pdf_sha256": "a1630136e8070c8dd2bb5540b5488c2e7e9b167788f7a499eed5ee2841f2c375",
   "generated_sha256": {
     "architecture.pdf": "7da61ed4c241cc147e9512afe03a68f5a42e8622f23c8105281d5502f623613a",
     "architecture_final.pdf": "a6fc4c7d2b940b41c842215a0b18179d28c64f67d9b87f49862019ff5451789d",
@@ -62,6 +62,10 @@
     "learned_coverage_table.tex": "f3a8e643106c19c682a11f48398a84291e7792ba4e6345d49b0bd1e2fa34d6f7",
     "legacy_high_dim_table.tex": "62ee1c15f90e73c0769acde2f2bf06078b8ddbcbaf48bc5317f93f60c0761f9d",
     "lineage.json": "bcd77f6224a86dd8535283ea0155da62725d4dbd2fcc85a21969f703e3749ef4",
+    "matched_contrasts.json": "8f3c4bb536a08ea1bb03aec83a66c43cce3a9d3e634ba86a1af5c3e0e8d9331d",
+    "matched_payoffs.csv": "2ce94ee17dc4d755faf627e9a7618c4f07511c87d72ceaeff2db2d81ec4b1da9",
+    "matched_payoffs.tex": "0a4a312531b5d7cac450e013b0894a67e845fe38651236d1f50ebd346f0b4d3b",
+    "matched_summary.md": "e67f33b8821ef80d25d4990c82297e93f54f46080cdfb7b6178ac4818bbffab9",
     "performance_table.tex": "ebebabd9f294374f6f909998a86ad4c2d8e4262a55a1dd9683ff717b91eab7ab",
     "spot_gamma.pdf": "da07fdb41f378d3a86de8ce1275b99853aba0fcfdd0d26a892db28d557fd6b82"
   }

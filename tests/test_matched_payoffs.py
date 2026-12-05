@@ -26,3 +26,11 @@ def test_vanilla_center_and_pilot_coefficients():
     individual = np.maximum(np.exp(x) - 1, 0).mean(1)
     np.testing.assert_allclose(c[:, 1], DISC * individual - VANILLA)
     np.testing.assert_allclose(coefficients(2 + c @ [3, -4], c), [3, -4])
+
+
+def test_best_of_quadrature_matches_independent_simulation_reference():
+    from dgm_mc.matched_report import best_of_quadrature
+    from dgm_mc.matched_payoffs import reference
+
+    ref = reference("max")
+    assert abs(ref["value"] - best_of_quadrature()) < 4 * ref["se"]

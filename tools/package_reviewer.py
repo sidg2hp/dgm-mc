@@ -43,6 +43,8 @@ optional revision capture. Use a fresh destination for each benchmark.
     python -m dgm_mc.budget_comparison --run reruns/budget --output reruns/latency
     python -m dgm_mc.budget_comparison --run reruns/budget --output reruns/half --sensitivity reruns/latency/comparison.json
 
+The matched-objective experiment also includes its prospective protocol in configs/matched_protocol.md, 20 gradient checkpoints and 600 timed queries. Its report writes per-seed errors and paired contrasts beside the regenerated table.
+
 The runs used Python 3.10.8, NumPy 2.2.6, SciPy 1.15.3 and CPU PyTorch
 2.12.0. Experiment manifests specify the seeds, sample sizes, market
 dimensions and training budgets. Independent simulations can differ across

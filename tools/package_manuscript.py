@@ -22,7 +22,7 @@ def build(paper, output, anonymous):
     with TemporaryDirectory() as tmp:
         folder = Path(tmp)
         (folder / "generated").mkdir()
-        (folder / "main.tex").write_text(source, encoding="utf8")
+        (folder / "main.tex").write_bytes(source.encode("utf8"))
         files += ["references.bib", "plot_gamma.py", "plot_architecture.py"]
         for name in files:
             shutil.copyfile(paper / name, folder / name)

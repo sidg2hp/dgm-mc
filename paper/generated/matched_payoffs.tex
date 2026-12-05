@@ -1,0 +1,14 @@
+\begin{tabular}{llrrrrr}\toprule
+Payoff & Estimator & Fixed SE & Timed RMSE & Paths & Query (ms) & Pilot (ms) \\ \midrule
+Average & Plain & 1.097 & 0.108 & 760,128 & 250.0 & 5.0 \\
+Average & Geometric & 0.087 & 0.011 & 477,632 & 250.0 & 8.6 \\
+Average & Geometric + vanilla & 0.060 & 0.009 & 334,912 & 250.0 & 7.2 \\
+Average & Geometric + PDE & 0.078 & 0.126 & 3,712 & 253.7 & 75.9 \\
+Average & Geometric + variance & 0.080 & 0.123 & 3,840 & 253.2 & 59.7 \\
+\midrule
+Best-of & Plain & 2.036 & 0.201 & 724,992 & 250.0 & 6.2 \\
+Best-of & Geometric & 1.266 & 0.181 & 424,512 & 250.0 & 9.9 \\
+Best-of & Geometric + vanilla & 0.766 & 0.127 & 333,248 & 250.1 & 6.4 \\
+Best-of & Geometric + PDE & 0.714 & 0.951 & 4,032 & 254.3 & 58.4 \\
+Best-of & Geometric + variance & 0.614 & 0.920 & 3,840 & 254.6 & 51.4 \\
+\bottomrule\end{tabular}
