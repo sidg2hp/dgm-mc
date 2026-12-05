@@ -11,6 +11,7 @@ The original DGMâ€“MC investigation remains available as a [separate paper 
 | Evidence | Location |
 |---|---|
 | Fixed 40 ms slot including fitting across 60 independently sampled portfolios | [Runtime experiment](results/runtime_portfolios), [case-level results](paper/generated/runtime_summary.csv) |
+| Equal-path comparison against optimized 64-node quadrature on 20 single-heavy baskets | [960 timed queries](results/equal_paths), [paired analysis](dgm_mc/equal_paths_report.py) |
 | Sequential reveal architecture, ordering and parameter-sharing ablations | [Reveal study](results/reveal) |
 | Split architecture, unconstrained readout, individual heads and secant interpolation | [Split study](results/split) |
 | Strike-quantization width sweep, independent selection, classical controls, and factorial study | [Certificate study](results/certificate) |

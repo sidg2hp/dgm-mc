@@ -69,10 +69,10 @@ def build_manuscript(dest):
 
 
 def supplement(dest):
-    studies=["reveal","split","certificate","portfolios","quadrature","runtime_portfolios","runtime_reference"]
+    studies=["reveal","split","certificate","portfolios","quadrature","runtime_portfolios","runtime_reference","equal_paths"]
     modules=["__init__","certified","conditional_split","conditional_report","portfolio_study",
              "provenance","reveal","reveal_study","split_study","certificate_study","quadrature_study",
-             "runtime_study","runtime_reference","runtime_report","high_dim_report","report"]
+             "runtime_study","runtime_reference","runtime_report","high_dim_report","report","equal_paths","equal_paths_report"]
     with ZipFile(dest/"reviewer-supplement.zip","w",ZIP_DEFLATED) as z:
         def add(name,data):
             content=data.lower()
@@ -101,18 +101,23 @@ def supplement(dest):
         z.writestr("paper/generated/","")
         add("README.txt",b"""Reviewer reproduction materials
 
-Use Python 3.10 with numpy, scipy, matplotlib, torch, and pytest. Software versions
+Use Python 3.10 with numpy, scipy, matplotlib, torch, threadpoolctl, and pytest. Software versions
 for the measurements are recorded in each study manifest. Set OPENBLAS_NUM_THREADS,
 MKL_NUM_THREADS, and OMP_NUM_THREADS to 1 before starting Python.
 From the extracted directory run:
 python -m pytest -q tests/test_conditional_split.py
 python -m dgm_mc.conditional_report
 python -m dgm_mc.runtime_report
+python -m dgm_mc.equal_paths_report
 
 These reports validate input checksums and generate the manuscript tables.
 To repeat the new fixed-time study run:
 python -m dgm_mc.runtime_study --output results/runtime_repeat
 python -m dgm_mc.runtime_reference --run results/runtime_repeat --output results/reference_repeat
+
+Repeat the matched-path optimized GH64 sensitivity against the archived references:
+python -m dgm_mc.equal_paths --output results/equal_paths_repeat
+python -m dgm_mc.equal_paths_report --run results/equal_paths_repeat
 
 Other fresh-run entry points are reveal_study, split_study, portfolio_study and
 quadrature_study (each accepts --output). certificate_study also needs --split-run
