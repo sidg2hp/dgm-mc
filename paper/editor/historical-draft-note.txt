@@ -1,0 +1,7 @@
+Earlier DGM-MC manuscript
+
+The 35-page PDF and the supplied TeX contain the same one-asset pricing-consistency entry (0.104739 for both estimators), a discussion of randomized Hessian traces, and a claim of 499- to 1,421-fold standard-error reduction. They are two presentations of the historical work. Neither supplies independent repetitions for those figures. The reported equality after rounding tests neither estimator bias nor interval coverage. The corrected studies use analytic references where available and fresh evaluation paths.
+
+The draft's hard terminal ansatz and its high-dimensional trace approximation describe a different training protocol. The corrected DGM fits use a terminal loss and an exact covariance-weighted Hessian contraction. The DGM paper now derives the corresponding stochastic contraction and explains why squaring a noisy residual changes the objective. The conditional basket paper makes explicit how an error in the conditional mean used to center a control propagates to the price. No archived draft result was substituted for a measured result.
+
+Source locations: TeX subsections on the hard constraint, Hutchinson estimator, pricing consistency and standard error reduction. The corresponding PDF discusses trace estimation on pages 16-17 and hybrid pricing results on pages 30-31.
