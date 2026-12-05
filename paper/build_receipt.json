@@ -32,13 +32,13 @@
       "main.tex"
     ]
   ],
-  "source_sha256": "7bed230dbbd286f4cf83e31399c00c98e5cef6e1acbf6221a470ba80d8b8aa06",
+  "source_sha256": "74bf04e0310c7d17923e184ea68c7c62306b1eb7a6114c52c1eb441f3296ff91",
   "support_sha256": {
     "neurips_2026.sty": "c3fc2894e83d2517ca18b66741d6c595986d97957dc08ec08bb2125a7ec4555a",
     "checklist.tex": "c4608f4d01399930de02de05f4ef071e2af1bf023a0dea7c5d49621f9c3305ce"
   },
   "bibliography_sha256": "57c17d72921649a225445ac8af25203312235af49bd127e3335c42db21f17e9d",
-  "pdf_sha256": "b686ebe6bce9d3b00fb1ccc5db98a2b9f64750f0909343f973bcd03991857875",
+  "pdf_sha256": "b227f7992f5d1b959f2f3ae136f1ddd97444f894bb4e7366c77c6fa7e25726c6",
   "generated_sha256": {
     "architecture.pdf": "7da61ed4c241cc147e9512afe03a68f5a42e8622f23c8105281d5502f623613a",
     "architecture_final.pdf": "a6fc4c7d2b940b41c842215a0b18179d28c64f67d9b87f49862019ff5451789d",
