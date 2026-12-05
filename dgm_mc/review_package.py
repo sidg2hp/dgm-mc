@@ -72,7 +72,7 @@ def supplement(dest):
     studies=["reveal","split","certificate","portfolios","quadrature","runtime_portfolios","runtime_reference","equal_paths","width","width_reference"]
     modules=["__init__","certified","conditional_split","conditional_report","portfolio_study",
              "provenance","reveal","reveal_study","split_study","certificate_study","quadrature_study",
-             "runtime_study","runtime_reference","runtime_report","high_dim_report","report","equal_paths","equal_paths_report","width_study","width_report","width_reference"]
+             "runtime_study","runtime_reference","runtime_report","high_dim_report","report","equal_paths","equal_paths_report","width_study","width_report","width_reference","width_figure"]
     with ZipFile(dest/"reviewer-supplement.zip","w",ZIP_DEFLATED) as z:
         def add(name,data):
             content=data.lower()
@@ -111,6 +111,7 @@ python -m dgm_mc.runtime_report
 python -m dgm_mc.equal_paths_report
 python -m dgm_mc.width_report
 python -m dgm_mc.width_reference
+python -m dgm_mc.width_figure
 
 These reports validate input checksums and generate the manuscript tables.
 To repeat the new fixed-time study run:

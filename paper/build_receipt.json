@@ -32,13 +32,13 @@
       "main.tex"
     ]
   ],
-  "source_sha256": "3f5079b47cd37278085464ec30c5dec82494ee210199802f5b0561ea191e6247",
+  "source_sha256": "d9efacde74136bb0481305965fac03d5ce30d99933f4eddd29f0f045f5951872",
   "support_sha256": {
     "neurips_2026.sty": "c3fc2894e83d2517ca18b66741d6c595986d97957dc08ec08bb2125a7ec4555a",
     "checklist.tex": "51cd4643bb698f63d0273ff004774e85250f909fc7d7b44f4051510f7ca3bde8"
   },
   "bibliography_sha256": "b174ce76fc6a9e49d882e30b75f51e691126c26f98fbac4ac1707d549ddd5239",
-  "pdf_sha256": "3b8450f6cd27c1812119417716f41508e2782809a6974c3a9340a34c9f75aab1",
+  "pdf_sha256": "f141b9d1ee6120d26e76b7fb2db904c2db6df46f0618a03d98be55a8782077f8",
   "generated_sha256": {
     "architecture.pdf": "7da61ed4c241cc147e9512afe03a68f5a42e8622f23c8105281d5502f623613a",
     "calibration_table.tex": "401e40630ba6d6d40f82dc0fe7eb79c262da39efef372c945946e878aca7b7ee",
@@ -75,6 +75,7 @@
     "runtime_lineage.json": "4a9fbf6b7a4ae6f045792eab51ca01512ff4d7ea0b277664c4e67892221020b4",
     "runtime_service.tex": "59550335e3ba160076b85f25ec5574fe5d7953732b77537c470fe9a3b306eff2",
     "runtime_summary.csv": "290fb47854bfd442bd55c399def2d4dc0d819cbc15b26d15f5c4052086b30a38",
+    "width_precision.pdf": "213bdf3940464b93d4a719a74a005327891dc034ea6f866923f2a7c26fcebb65",
     "width_table.tex": "4eb0044d024eb4b9d460af2882bf31021218cbecf8063d44024d37764ef68613"
   }
 }
