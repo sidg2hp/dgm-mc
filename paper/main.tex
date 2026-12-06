@@ -1,5 +1,6 @@
 \documentclass{article}
 \usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{tikz}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \input{glyphtounicode}
@@ -50,19 +51,35 @@ We model variation in the bulk using powers of $q=(B-\E B)/\operatorname{sd}(B)$
 Only the five fitted slopes enter this average. We compute the centering moments from the constituent lognormal moments. Since $P$ depends only on $B$ and $\E[C_s\mid B]=0$, the two controls have zero population covariance.
 
 \begin{figure}[htbp]
-\centering\small
-\begin{tabular}{c}
-\fbox{Integrate the common shock: $F(A)$ with $A=B+D$}\\
-$\swarrow\hspace{13em}\searrow$\\
-\fbox{Lead $D$: center hinges given $B$}\quad
-\fbox{Bulk $B$: center five powers}\\
-$C_s\hspace{13em}P(B)$\\
-$\searrow\hspace{13em}\swarrow$\\
-\fbox{Independent pilot: regress $F(A)-C_s$ on $P(B)$}\\
-$\downarrow$\\
-\fbox{Fresh paths: average $F(A)-C_s-\hat\beta^\top P(B)$}
-\end{tabular}
-\caption{Conditional-control architecture. The lead branch has fixed hinge weights. Only the bulk coefficients are fitted on pilot paths. Both controls are evaluated on each fresh path.}
+\centering
+\begin{tikzpicture}[
+  panel/.style={draw=black!55, line width=.45pt, rounded corners=1.4pt,
+    align=center, inner xsep=6pt, inner ysep=4pt, font=\small},
+  flow/.style={->, >=stealth, line width=.55pt, draw=black!75}]
+\node[panel,fill=black!4] (input) at (0,0)
+  {\textbf{Conditional payoff}\\[2pt]
+   $F(A)=\mathcal C(A,k,c),\quad A=B+D$};
+\node[panel,text width=5.55cm] (lead) at (-3.12,-1.70)
+  {\textbf{Leading asset $D$}\\[2pt]
+   $C_s=s(A)-\E[s(A)\mid B]$};
+\node[panel,text width=5.55cm] (bulk) at (3.12,-1.70)
+  {\textbf{Remaining basket $B$}\\[2pt]
+   $P(B)=(q^j-\E[q^j])_{j=1}^{5}$};
+\node[panel] (pilot) at (0,-3.43)
+  {\textbf{Independent pilot sample}\\[2pt]
+   Fit $\hat\beta$ by regressing $F(A)-C_s$ on $P(B)$ with an intercept.};
+\node[panel,fill=black!4] (price) at (0,-5.03)
+  {\textbf{Price on fresh paths}\\[2pt]
+   $\displaystyle \widehat V_N=\frac{1}{N}\sum_{i=1}^{N}
+   \bigl[F(A_i)-C_{s,i}-\hat\beta^\top P(B_i)\bigr]$};
+\draw[black!75,line width=.55pt] (input.south) -- ++(0,-.22) coordinate (fork);
+\draw[flow] (fork) -| (lead.north);
+\draw[flow] (fork) -| (bulk.north);
+\draw[flow] (lead.south) -- (lead.south |- pilot.north);
+\draw[flow] (bulk.south) -- (bulk.south |- pilot.north);
+\draw[flow] (pilot.south) -- (price.north);
+\end{tikzpicture}
+\caption{Conditional controls for a concentrated basket. The leading-asset hinges have fixed weights. The pilot estimates the five slopes of the bulk control; these slopes are held fixed on the evaluation paths.}
 \label{fig:splitflow}
 \end{figure}
 
