@@ -32,13 +32,13 @@
       "main.tex"
     ]
   ],
-  "source_sha256": "ac3316ef18a32224b7a07c9187116411c42a7150655bcc80114ceeb6bf39448a",
+  "source_sha256": "ec4a67aad2749fad9cd6abaea1e14454ca535cd82a6fca42c00692f68f16c888",
   "support_sha256": {
     "neurips_2026.sty": "c3fc2894e83d2517ca18b66741d6c595986d97957dc08ec08bb2125a7ec4555a",
     "checklist.tex": "c4608f4d01399930de02de05f4ef071e2af1bf023a0dea7c5d49621f9c3305ce"
   },
-  "bibliography_sha256": "57c17d72921649a225445ac8af25203312235af49bd127e3335c42db21f17e9d",
-  "pdf_sha256": "5196321c1ece3e6861f43026ae0d47a8fb67de8d19490e0c40bf6bd4aa32c85f",
+  "bibliography_sha256": "c0e44f511e55f618becd3a0efe7d44f3dd22e02cea1d04152c349cab28824b29",
+  "pdf_sha256": "a53495b1da018854957f295f5825ed2cdfa18fd4425ebbd67597374b34b2c692",
   "generated_sha256": {
     "architecture.pdf": "7da61ed4c241cc147e9512afe03a68f5a42e8622f23c8105281d5502f623613a",
     "architecture_final.pdf": "a6fc4c7d2b940b41c842215a0b18179d28c64f67d9b87f49862019ff5451789d",

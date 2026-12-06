@@ -99,6 +99,8 @@ The following population calculation uses centered square-integrable variables a
 Substitution of $a=\Cov(R,U)/\Var(U)$ gives residual variance $s_G^2(1-\rho^2)$. If $U$ vanishes, the controls span the same space and the variance gain is zero. At target standard error $\varepsilon$, the leading evaluation cost is $cs^2/\varepsilon^2$ for per-path cost $c$ and residual variance $s^2$, ignoring integer rounding. Comparing these costs at the population coefficients gives the break-even condition $\rho^2>1-c_G/c_{GC}$, where $c_G$ and $c_{GC}$ are the geometric and combined per-path costs. Reusing the network can amortize training only if the per-query savings, including any additional pilot cost, are positive. The 100-asset time comparisons charge pilot fitting. The five-asset deadline experiment reports setup and pilot costs separately. All use finite-sample coefficients.
 
 \section{Experimental design}
+Our comparisons use classical control variates as described by Glasserman \cite{glasserman}. For randomized quasi-Monte Carlo we estimate uncertainty across independent scrambles; Owen \cite{owen} gives the variance theory for scrambled net quadrature.
+
 All experiments use $K=T=1$, $r=.05$, $\sigma_i=.2$, and off-diagonal correlation $.3$. For $d>1$ set $S_{0,i}=m_0\exp(-.12+.24(i-1)/(d-1))$, with $m_0\in\{.85,1,1.15\}$; at $d=1$ use $S_0=m_0$. Each is one spot vector. References are analytic in one asset and otherwise obtained from 16 independent scrambles of 32,768 Sobol points each. Reported RMSE includes the error of this common reference. Scrambled Sobol is also a competitor at the smaller evaluation budget of eight scrambles of 128 points.
 
 \begin{table}[htbp]
