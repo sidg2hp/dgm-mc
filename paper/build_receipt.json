@@ -32,13 +32,13 @@
       "main.tex"
     ]
   ],
-  "source_sha256": "d9efacde74136bb0481305965fac03d5ce30d99933f4eddd29f0f045f5951872",
+  "source_sha256": "176e589b0f9c2cf34542a1854195f0d646868503002b8df846b1939b4ef9a04a",
   "support_sha256": {
     "neurips_2026.sty": "c3fc2894e83d2517ca18b66741d6c595986d97957dc08ec08bb2125a7ec4555a",
     "checklist.tex": "51cd4643bb698f63d0273ff004774e85250f909fc7d7b44f4051510f7ca3bde8"
   },
-  "bibliography_sha256": "b174ce76fc6a9e49d882e30b75f51e691126c26f98fbac4ac1707d549ddd5239",
-  "pdf_sha256": "f141b9d1ee6120d26e76b7fb2db904c2db6df46f0618a03d98be55a8782077f8",
+  "bibliography_sha256": "04b2fe0df0999647eab2c47ee45ab71c8bd58066c57b2d691014562af534e9dc",
+  "pdf_sha256": "52387ccc79574ec0a44dd98512e5d4ce0d3308c3852d72beec54317799bc1a24",
   "generated_sha256": {
     "architecture.pdf": "7da61ed4c241cc147e9512afe03a68f5a42e8622f23c8105281d5502f623613a",
     "calibration_table.tex": "401e40630ba6d6d40f82dc0fe7eb79c262da39efef372c945946e878aca7b7ee",

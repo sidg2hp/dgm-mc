@@ -49,6 +49,23 @@ We model variation in the bulk using powers of $q=(B-\E B)/\operatorname{sd}(B)$
 \]
 Only the five fitted slopes enter this average. We compute the centering moments from the constituent lognormal moments. Since $P$ depends only on $B$ and $\E[C_s\mid B]=0$, the two controls have zero population covariance.
 
+\begin{figure}[htbp]
+\centering\small
+\begin{tabular}{c}
+\fbox{Integrate the common shock: $F(A)$ with $A=B+D$}\\
+$\swarrow\hspace{13em}\searrow$\\
+\fbox{Lead $D$: center hinges given $B$}\quad
+\fbox{Bulk $B$: center five powers}\\
+$C_s\hspace{13em}P(B)$\\
+$\searrow\hspace{13em}\swarrow$\\
+\fbox{Independent pilot: regress $F(A)-C_s$ on $P(B)$}\\
+$\downarrow$\\
+\fbox{Fresh paths: average $F(A)-C_s-\hat\beta^\top P(B)$}
+\end{tabular}
+\caption{Conditional-control architecture. The lead branch has fixed hinge weights. Only the bulk coefficients are fitted on pilot paths. Both controls are evaluated on each fresh path.}
+\label{fig:splitflow}
+\end{figure}
+
 \paragraph{Partition choice.}
 Our boundaries at probabilities $l/J$ are quantiles of the density proportional to $\sqrt{f_H}$ with respect to $dh$, where $f_H$ is the lognormal density under $Q$. In log coordinates this design law is $N(\mu+c^2,2c^2)$. It widens the tails relative to equal-probability cells. The local Jensen gap of a short cell of length $\ell$ with nearly constant density $f$ is approximately $f\ell^2/8$; the design approximately equalizes these interior gaps. The certificate below is exact for the actual cells and needs no high-resolution assumption. Computing probabilities and truncated first moments uses two normal CDF differences per cell. A path costs $O(d+J)$ operations. In comparison, applying $J$ conditional hinges after \emph{every} asset reveal costs $O(dJ)$.
 
@@ -88,6 +105,8 @@ The same argument favors a global polynomial when \emph{all} positions diversify
 The second summand inside the parentheses is the exact standard deviation of the difference between the fitted and Taylor polynomials. Its Gram matrix uses bulk moments through order $2p$. Unlike the leading-asset certificate, evaluating this inequality also requires derivatives of the conditional price at $b$ and a bound on its Taylor remainder. We do not use it to calibrate the reported confidence intervals.
 
 \section{Experimental design}
+Our comparisons use classical control variates as described by Glasserman \cite{glasserman}. For randomized quasi-Monte Carlo we estimate uncertainty across independent scrambles; Owen \cite{owen} gives the variance theory for scrambled net quadrature.
+
 All prices use $K=1$, $r=.05$. In the primary 100-asset factorial experiment, the three bits in Table~\ref{tab:factorial} mean (1) equal weights or 35\% on the first name with the remainder equally divided, (2) common loading $.2\sqrt{.3}$ or $.035$, and (3) constant idiosyncratic loading $.2\sqrt{.7}$ or a linear progression from $.35$ to $.65$. Spot prices progress geometrically from $m_0 e^{-.12}$ to $m_0 e^{.12}$. Central cases use $m_0=1$. Endpoints 000 and 111 also run at $m_0=.85,1.15$ for $d=100$ and at $m_0=1$ for $d=5,25$. Case 000 reproduces the market of the preceding DGM study. The risk share is $\Var(D)/\Var(A)$ after eliminating $L$.
 
 The factorial experiment uses 2,048 pilot paths per fit and a separate 4,096-path validation set to select the global polynomial degree from 1 to 5. Validation can also select between this polynomial and the 65-cell split by smaller estimated residual variance. For each of three independent pilot seeds we run 24 fresh evaluations of 1,024 paths, pairing innovations across methods. Path SE is the residual sample standard deviation divided by $\sqrt N$. RMS SE aggregates its square over trials. RMSE uses an independent numerical reference. For that reference, separate fit and validation sets of 8,192 paths choose between a global quintic and a 65-knot secant control, followed by 16 independent scrambled Sobol estimates of 8,192 points each. The reference SE is the standard error across scramble means. Both reference candidates have analytically centered controls. Comparing against the earlier independent 100-asset reference at three diffuse states gives differences of at most 1.14 combined reference SEs.
